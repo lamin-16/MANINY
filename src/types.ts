@@ -192,3 +192,72 @@ export interface HttpxInput {
   headers?:     Record<string, string>;
   tech?:        string[];
 }
+
+// ---------------------------------------------------------------------------
+// Bug Bounty scope & pipeline types
+// ---------------------------------------------------------------------------
+
+export interface BountyAuthorization {
+  confirmed:     boolean;
+  authorizedBy?: string;
+  date?:         string;
+  reference?:    string;
+}
+
+export interface BountyConstraints {
+  rateLimitRps?: number;
+  noDos:         boolean;
+  noDataExfil:   boolean;
+  testingHours?: string;
+}
+
+export interface BountyScope {
+  program:       string;
+  platform?:     string;
+  authorization: BountyAuthorization;
+  scope: {
+    includes: string[];
+    excludes: string[];
+  };
+  constraints?: BountyConstraints;
+}
+
+export type PipelineStageId =
+  | 'discovery'
+  | 'crawl'
+  | 'scan'
+  | 'probe'
+  | 'correlate';
+
+export interface StageStatus {
+  stage:       PipelineStageId;
+  tool:        string;
+  status:      'pending' | 'running' | 'done' | 'skipped' | 'error';
+  durationMs:  number;
+  itemsFound:  number;
+  error?:      string | undefined;
+}
+
+export interface PipelineResult {
+  scanId:       string;
+  timestamp:    string;
+  version:      string;
+  program:      string;
+  stages:       StageStatus[];
+  report:       AttackReport;
+}
+
+export interface AdapterResult {
+  findings:  Finding[];
+  targets:   string[];
+  raw:       string;
+  errors:    string[];
+}
+
+export interface ToolInfo {
+  name:       string;
+  binary:     string;
+  available:  boolean;
+  version:    string | null;
+  installCmd: string;
+}

@@ -1,6 +1,6 @@
 {
   "name": "maniny",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "MANINY DIGITAL \u2014 CLI security scanner, hybrid chain correlator, attack report & multi-agent JSON output tool",
   "type": "module",
   "bin": {
@@ -16,12 +16,22 @@
     "./tech-fingerprinter": "./dist/core/tech-fingerprinter.js",
     "./jwt-analyzer": "./dist/core/jwt-analyzer.js",
     "./ssrf-prober": "./dist/core/ssrf-prober.js",
-    "./subdomain-takeover": "./dist/core/subdomain-takeover.js"
+    "./subdomain-takeover": "./dist/core/subdomain-takeover.js",
+    "./adapters/subfinder": "./dist/adapters/subfinder.js",
+    "./adapters/katana": "./dist/adapters/katana.js",
+    "./adapters/nuclei": "./dist/adapters/nuclei.js",
+    "./adapters/nikto": "./dist/adapters/nikto.js",
+    "./adapters/metasploit": "./dist/adapters/metasploit.js",
+    "./adapters/burpsuite": "./dist/adapters/burpsuite.js",
+    "./orchestrator/scope": "./dist/orchestrator/scope-validator.js",
+    "./orchestrator/registry": "./dist/orchestrator/tool-registry.js",
+    "./orchestrator/pipeline": "./dist/orchestrator/pipeline.js",
+    "./modes/bug-bounty": "./dist/modes/bug-bounty.js"
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "start": "node ./dist/cli.js",
-    "test": "npm run build && node ./scripts/smoke-test.mjs && node ./scripts/test-hybrid-chains.mjs && node ./scripts/test-new-modules.mjs"
+    "test": "npm run build && node ./scripts/smoke-test.mjs && node ./scripts/test-hybrid-chains.mjs && node ./scripts/test-new-modules.mjs && node ./scripts/test-bug-bounty.mjs"
   },
   "engines": {
     "node": ">=20.0.0"

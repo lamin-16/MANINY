@@ -3,6 +3,7 @@
 // Parses argv, validates boundaries, delegates to runner, writes JSON to stdout.
 
 import { parseAllowedHosts } from './utils/host-validator.js';
+import { runBugBounty, createScopeTemplate } from './modes/bug-bounty.js';
 import {
   printJson, errorOut, warn,
   formatAttackReport, formatTopRank, formatEliteMatrix, formatDefault,
@@ -28,7 +29,14 @@ interface Args {
   concurrency:   number;         // --concurrency <n>
   fromHttpxPipe: boolean;
   checkSsrf:     boolean;         // --check-ssrf
-  checkTakeover: boolean;         // --check-takeover
+  checkTakeover:  boolean;
+  bugBounty:      boolean;
+  scopeFile:      string | null;
+  pipelineMode:   string;
+  burpApiUrl:     string | null;
+  burpApiKey:     string | null;
+  listTools:      boolean;
+  initScope:      boolean;         // --check-takeover
   help:          boolean;
 }
 
@@ -39,7 +47,10 @@ function parseArgs(argv: string[]): Args {
     topRank: false, attackReport: false, eliteMatrix: false,
     timeoutMs: 7_000, cookies: [], bearerToken: null, headers: [],
     rateLimitMs: 300, concurrency: 3,
-    fromHttpxPipe: false, checkSsrf: false, checkTakeover: false, help: false,
+    fromHttpxPipe: false, checkSsrf: false, checkTakeover: false,
+    bugBounty: false, scopeFile: null, pipelineMode: 'full',
+    burpApiUrl: null, burpApiKey: null, listTools: false, initScope: false,
+    help: false,
   };
 
   for (let i = 0; i < args.length; i++) {
@@ -52,6 +63,9 @@ function parseArgs(argv: string[]): Args {
     if (arg === '--from-httpx-pipe')                    { result.fromHttpxPipe = true;  continue; }
     if (arg === '--check-ssrf')                           { result.checkSsrf     = true;  continue; }
     if (arg === '--check-takeover')                       { result.checkTakeover = true;  continue; }
+    if (arg === '--bug-bounty')                            { result.bugBounty     = true;  continue; }
+    if (arg === '--list-tools')                            { result.listTools     = true;  continue; }
+    if (arg === '--init-scope')                            { result.initScope     = true;  continue; }
 
     // --key=value and --key value forms
     const eqIdx = arg.indexOf('=');
@@ -73,6 +87,10 @@ function parseArgs(argv: string[]): Args {
       case 'rate-limit':     result.rateLimitMs = clampNum(val, 0, 10_000, 300);      break;
       case 'concurrency':    result.concurrency = clampNum(val, 1, 20, 3);            break;
       case 'cookie':         if (val) result.cookies.push(val);           break;
+      case 'scope-file':     result.scopeFile   = val;                    break;
+      case 'pipeline':       result.pipelineMode = val ?? 'full';          break;
+      case 'burp-api-url':   result.burpApiUrl  = val;                    break;
+      case 'burp-api-key':   result.burpApiKey  = val;                    break;
       case 'bearer-token':   result.bearerToken = val;                    break;
       case 'header':         if (val) result.headers.push(val);           break;
       default:               warn(`Unknown flag: --${key}`);
@@ -159,6 +177,15 @@ function printUsage(): void {
     '  --check-ssrf                   Enable SSRF detection via parameter injection.',
     '  --check-takeover               Enable subdomain takeover fingerprint detection.',
     '',
+    'Bug Bounty Mode (requires scope file with authorization.confirmed: true):',
+    '  --bug-bounty                   Activate full multi-tool pipeline.',
+    '  --scope-file <path>            Path to your JSON scope file.',
+    '  --pipeline <mode>              full|light|discovery-only|scan-only (default: full).',
+    '  --burp-api-url <url>           Burp Suite Enterprise/Pro REST API URL.',
+    '  --burp-api-key <key>           Burp REST API key.',
+    '  --list-tools                   Show detected tool versions and exit.',
+    '  --init-scope                   Print a scope file template and exit.',
+    '',
     '  -h, --help                     Print this help.',
     '',
     'Examples:',
@@ -222,6 +249,33 @@ async function main(): Promise<void> {
     checkSsrf:      args.checkSsrf,
     checkTakeover:  args.checkTakeover,
   };
+
+  if (args.initScope) {
+    createScopeTemplate();
+    return;
+  }
+
+  if (args.bugBounty) {
+    if (!args.scopeFile) {
+      errorOut('--bug-bounty requires --scope-file <path>. Use --init-scope to generate a template.');
+      process.exit(1);
+    }
+    const pMode = (['full','light','discovery-only','scan-only'].includes(args.pipelineMode)
+      ? args.pipelineMode : 'full') as 'full'|'light'|'discovery-only'|'scan-only';
+    await runBugBounty({
+      scopeFile:   args.scopeFile,
+      targets:     targetUrls,
+      mode:        pMode,
+      session:     buildSessionConfig(args),
+      timeoutMs:   args.timeoutMs,
+      rateLimit:   args.rateLimitMs,
+      concurrency: args.concurrency,
+      ...(args.burpApiUrl ? { burpApiUrl: args.burpApiUrl } : {}),
+      ...(args.burpApiKey ? { burpApiKey: args.burpApiKey } : {}),
+      listTools:   args.listTools,
+    });
+    return;
+  }
 
   const report = await runScan(config);
 
