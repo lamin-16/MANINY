@@ -54,6 +54,7 @@ export async function runAgentMode(args: AgentModeArgs): Promise<void> {
       durationMs: result.durationMs,
       totals: aggregated.totals,
       groups: aggregated.groups,
+      priorityTargets: result.priorityTargets,
       topFindings,
       history: result.history.map((h) => ({
         actionId: h.actionId,

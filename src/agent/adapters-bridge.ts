@@ -41,7 +41,19 @@ export function buildNucleiRunner(): ToolRunner {
       return binaryExists('nuclei');
     },
     async run(target): Promise<AgentFinding[]> {
-      const { stdout } = await runProcess('nuclei', ['-u', target, '-jsonl', '-silent']);
+      const args = [
+        '-u', target,
+        '-jsonl',
+        '-silent',
+        '-severity', 'critical,high,medium',
+        '-rate-limit', '100',
+        '-timeout', '5',
+        '-retries', '1',
+        '-stats',
+        '-stats-interval', '30',
+        '-no-color',
+      ];
+      const { stdout } = await runProcess('nuclei', args, 90_000);
       type NucleiRow = {
         'template-id': string;
         info: { severity: string };

@@ -4,8 +4,12 @@ import { LLMClient } from './llm-client.js';
 import { AgentMemory } from './memory.js';
 
 const SYSTEM_PROMPT = `Security planner. Reply with JSON only:
-{"reasoning":"<1 sentence>","actions":[{"type":"run_tool|finalize","tool":"subfinder|nuclei","target":"<domain>","parameters":{},"expectedOutcome":"<short>","confidence":0.0-1.0}]}
-Rules: 1 action max. Tools: subfinder, nuclei. If no more work needed, use {"type":"finalize"}.`;
+{"reasoning":"<1 sentence>","actions":[{"type":"run_tool|finalize","tool":"subfinder|nuclei","target":"<host-or-domain>","parameters":{},"expectedOutcome":"<short>","confidence":0.0-1.0}]}
+Rules: 1 action max. Tools: subfinder, nuclei.
+Workflow rules:
+- If state.totalFindings == 0: use subfinder on the root domain (target like "example.com").
+- If priorityTargets is non-empty AND none have been nuclei-scanned yet: use nuclei on the TOP priorityTargets host. Set target to "https://<host>".
+- Otherwise: finalize.`;
 
 interface PlannerOutput {
   reasoning: string;

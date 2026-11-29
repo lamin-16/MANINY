@@ -16,6 +16,7 @@ export interface AgentRunResult {
   findings: ReturnType<AgentMemory['allFindings']>;
   verified: ReturnType<AgentMemory['verifiedFindings']>;
   history: ReadonlyArray<AgentObservation>;
+  priorityTargets: ReturnType<AgentMemory['priorityTargets']>;
 }
 
 export class AgentLoop {
@@ -92,6 +93,7 @@ export class AgentLoop {
       findings: this.memory.allFindings(),
       verified: this.memory.verifiedFindings(),
       history,
+      priorityTargets: this.memory.priorityTargets(20),
     };
   }
 }

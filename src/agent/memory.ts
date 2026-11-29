@@ -1,6 +1,7 @@
 import type { AgentFinding, AgentObservation } from './types.js';
 import { aggregateFindings } from './aggregator.js';
 import type { PersistentStore } from './persistent-store.js';
+import { prioritizeSubdomains, type PrioritizedTarget } from './prioritizer.js';
 
 export class AgentMemory {
   private readonly observations: AgentObservation[] = [];
@@ -59,6 +60,13 @@ export class AgentMemory {
     return this.observations.length;
   }
 
+  priorityTargets(limit = 20): PrioritizedTarget[] {
+    const subs = this.allFindings()
+      .filter((f) => f.type === 'subdomain')
+      .map((f) => f.host);
+    return prioritizeSubdomains(subs, limit);
+  }
+
   toContext(maxGroups = 10): string {
     const agg = aggregateFindings(this.verifiedFindings());
     const recent = this.recentObservations().map((o) => ({
@@ -76,8 +84,13 @@ export class AgentMemory {
         count: g.count,
         sampleHosts: g.hosts.slice(0, 3),
       })),
+      priorityTargets: this.priorityTargets(15).map((t) => ({
+        host: t.host,
+        score: t.score,
+        reasons: t.reasons,
+      })),
       recent,
-      tested: [...this.testedTargets].slice(-5),
+      tested: [...this.testedTargets].slice(-50),
     });
   }
 }
