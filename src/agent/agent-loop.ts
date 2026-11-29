@@ -8,6 +8,7 @@ import { DecisionEngine } from './decision-engine.js';
 import { AgentMemory } from './memory.js';
 import { ToolDispatcher } from './tool-dispatcher.js';
 import { LLMClient } from './llm-client.js';
+import { overrideFinalizeIfNeeded } from './safety-net.js';
 import type { PersistentStore } from './persistent-store.js';
 
 export interface AgentRunResult {
@@ -57,8 +58,46 @@ export class AgentLoop {
       const chosen = this.decision.select(proposed);
 
       if (!chosen) {
+        const emergency = overrideFinalizeIfNeeded(
+          {
+            id: 'emergency-' + Date.now(),
+            type: 'finalize',
+            parameters: {},
+            reasoning: 'no viable action from LLM',
+            expectedOutcome: '',
+            confidence: 0,
+          },
+          this.memory,
+        );
+        if (emergency) {
+          process.stderr.write('[agent] safety-net emergency: ' + emergency.reasoning + '\n');
+          if (emergency.target) this.memory.markTested(emergency.target, emergency.type);
+          const obs = await this.dispatcher.dispatch(emergency);
+          history.push(obs);
+          this.memory.record(obs);
+          process.stderr.write(`[agent] emergency result: ${obs.summary} (${obs.durationMs}ms)\n`);
+          continue;
+        }
         process.stderr.write('no viable action, stopping\n');
         break;
+      }
+
+      const override = overrideFinalizeIfNeeded(chosen, this.memory);
+      if (override) {
+        process.stderr.write('[agent] safety-net override: ' + override.reasoning + '\n');
+        history.push({
+          actionId: override.id,
+          success: true,
+          summary: override.reasoning,
+          findings: [],
+          durationMs: 0,
+        });
+        if (override.target) this.memory.markTested(override.target, override.type);
+        const obs = await this.dispatcher.dispatch(override);
+        history.push(obs);
+        this.memory.record(obs);
+        process.stderr.write(`[agent] override result: ${obs.summary} (${obs.durationMs}ms)\n`);
+        continue;
       }
 
       process.stderr.write(`chose=${chosen.type}${chosen.tool ? `/${chosen.tool}` : ''} conf=${chosen.confidence.toFixed(2)}\n`);

@@ -3,13 +3,15 @@ import type { AgentAction, ScopeContext } from './types.js';
 import { LLMClient } from './llm-client.js';
 import { AgentMemory } from './memory.js';
 
-const SYSTEM_PROMPT = `Security planner. Reply with JSON only:
-{"reasoning":"<1 sentence>","actions":[{"type":"run_tool|finalize","tool":"subfinder|nuclei","target":"<host-or-domain>","parameters":{},"expectedOutcome":"<short>","confidence":0.0-1.0}]}
-Rules: 1 action max. Tools: subfinder, nuclei.
-Workflow rules:
-- If state.totalFindings == 0: use subfinder on the root domain (target like "example.com").
-- If priorityTargets is non-empty AND none have been nuclei-scanned yet: use nuclei on the TOP priorityTargets host. Set target to "https://<host>".
-- Otherwise: finalize.`;
+const SYSTEM_PROMPT = `You are a security planning agent. Output JSON only:
+{"reasoning":"<short>","actions":[{"type":"run_tool"|"finalize","tool":"subfinder"|"nuclei","target":"<host>","parameters":{},"expectedOutcome":"<short>","confidence":0.0-1.0}]}
+
+Rules:
+1. If totalFindings==0: choose subfinder on the domain from target-urls.
+2. Else if priorityTargets array has any host NOT in tested list: choose nuclei with target "https://<firstUntestedPriorityHost>".
+3. Else: choose finalize.
+
+Do NOT finalize while untested priority targets remain.`;
 
 interface PlannerOutput {
   reasoning: string;
