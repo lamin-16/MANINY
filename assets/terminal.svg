@@ -1,0 +1,162 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 390" role="img">
+<title>MANINY DIGITAL — Live Bug Bounty Terminal Demo</title>
+<style>
+  .win   { fill:#0d1117; }
+  .bar   { fill:#161b22; }
+  .bd    { fill:none; stroke:#30363d; stroke-width:1; }
+  .mono  { font-family:ui-monospace,"Cascadia Code","Fira Code",Consolas,monospace; }
+  .dim   { fill:#8b949e; font-size:12px; }
+  .norm  { fill:#c9d1d9; font-size:12px; }
+  .blu   { fill:#58a6ff; font-size:12px; }
+  .grn   { fill:#3fb950; font-size:12px; }
+  .red   { fill:#f85149; font-size:12px; }
+  .yel   { fill:#e3b341; font-size:12px; }
+  .wht   { fill:#f0f6fc; font-size:12px; font-weight:600; }
+  .sm    { font-size:11px; }
+  .label { font-size:11px; fill:#8b949e; }
+  .sep   { stroke:#21262d; stroke-width:1; }
+  @keyframes fi { from{opacity:0} to{opacity:1} }
+  @keyframes bk { 0%,100%{opacity:1} 50%{opacity:0} }
+  @keyframes go { 0%,100%{stroke-dashoffset:160} 50%{stroke-dashoffset:0} }
+  .l0  { animation:fi .01s  .0s  both; }
+  .l1  { animation:fi .01s  .6s  both; }
+  .l2  { animation:fi .01s 1.4s  both; }
+  .l3  { animation:fi .01s 2.2s  both; }
+  .l4  { animation:fi .01s 3.0s  both; }
+  .l5  { animation:fi .01s 3.8s  both; }
+  .l6  { animation:fi .01s 4.6s  both; }
+  .l7  { animation:fi .01s 5.4s  both; }
+  .l8  { animation:fi .01s 6.2s  both; }
+  .l9  { animation:fi .01s 7.0s  both; }
+  .l10 { animation:fi .01s 7.8s  both; }
+  .l11 { animation:fi .01s 8.4s  both; }
+  .cur { animation:bk  .9s 8.6s  infinite; }
+  .bar2{ fill:#1c2128; }
+</style>
+
+<!-- Window frame -->
+<rect class="win bd" width="820" height="390" rx="10"/>
+<!-- Title bar -->
+<rect class="bar" width="820" height="38" rx="10 10 0 0"/>
+<rect class="bar" x="0" y="22" width="820" height="16"/>
+<!-- Window buttons -->
+<circle cx="22" cy="19" r="6" fill="#f85149"/>
+<circle cx="44" cy="19" r="6" fill="#e3b341"/>
+<circle cx="66" cy="19" r="6" fill="#3fb950"/>
+<!-- Tab title -->
+<text x="410" y="24" text-anchor="middle" class="mono dim sm">MANINY DIGITAL — Bug Bounty Pipeline</text>
+<!-- Divider -->
+<line x1="0" y1="38" x2="820" y2="38" class="sep"/>
+
+<!-- Content area -->
+<g transform="translate(18,56)" class="mono">
+
+  <!-- Prompt line 1 -->
+  <text class="l0">
+    <tspan class="blu">❯ </tspan><tspan class="dim">maniny</tspan>
+    <tspan class="norm"> --bug-bounty --scope-file scope.json \</tspan>
+  </text>
+  <text y="17" class="l0 dim">         --pipeline full --rate-limit 300 --attack-report</tspan></text>
+
+  <!-- Blank -->
+  <text y="40" class="l1 grn">╔══════════════════════════════════════════════════════╗</text>
+  <text y="55" class="l1 grn">║  MANINY DIGITAL v0.5.0  ·  Bug Bounty Mode           ║</text>
+  <text y="70" class="l1 grn">║  Program : HackerOne — api.example.com               ║</text>
+  <text y="85" class="l1 grn">║  Mode    : full (6-stage pipeline)                   ║</text>
+  <text y="100" class="l1 grn">╚══════════════════════════════════════════════════════╝</text>
+
+  <!-- Stage 1 -->
+  <text y="122" class="l2">
+    <tspan class="blu">[+]</tspan>
+    <tspan class="norm"> Stage 1 / Discovery  </tspan>
+    <tspan class="dim">subfinder</tspan>
+    <tspan class="norm">  ·  </tspan>
+    <tspan class="grn">47 subdomains found</tspan>
+  </text>
+
+  <!-- Stage 2 -->
+  <text y="140" class="l3">
+    <tspan class="blu">[+]</tspan>
+    <tspan class="norm"> Stage 2 / Crawl      </tspan>
+    <tspan class="dim">katana</tspan>
+    <tspan class="norm">     ·  </tspan>
+    <tspan class="grn">312 endpoints crawled</tspan>
+  </text>
+
+  <!-- Stage 3a -->
+  <text y="158" class="l4">
+    <tspan class="red">[!]</tspan>
+    <tspan class="norm"> Stage 3 / Scan       </tspan>
+    <tspan class="dim">nuclei</tspan>
+    <tspan class="norm">     ·  </tspan>
+    <tspan class="red">CVE-2021-41773  Apache 2.4.49 Path Traversal RCE</tspan>
+  </text>
+  <text y="174" class="l4">
+    <tspan fill="#0d1117">xxxx</tspan>
+    <tspan class="dim">                      nuclei</tspan>
+    <tspan class="norm">     ·  </tspan>
+    <tspan class="yel">Log4Shell pattern detected — manual verification required</tspan>
+  </text>
+
+  <!-- Stage 4 -->
+  <text y="192" class="l5">
+    <tspan class="red">[!]</tspan>
+    <tspan class="norm"> Stage 4 / Probe      </tspan>
+    <tspan class="dim">maniny</tspan>
+    <tspan class="norm">     ·  </tspan>
+    <tspan class="red">CORS origin reflection + Allow-Credentials → CRITICAL (95)</tspan>
+  </text>
+  <text y="208" class="l6">
+    <tspan fill="#0d1117">xxxx</tspan>
+    <tspan class="dim">                      maniny</tspan>
+    <tspan class="norm">     ·  </tspan>
+    <tspan class="red">SQL error-based confirmed: id=' triggers MySQL error  (95)</tspan>
+  </text>
+  <text y="224" class="l7">
+    <tspan fill="#0d1117">xxxx</tspan>
+    <tspan class="dim">                      maniny</tspan>
+    <tspan class="norm">     ·  </tspan>
+    <tspan class="red">JWT alg:none — unsigned token accepted  CRITICAL     (97)</tspan>
+  </text>
+
+  <!-- Stage 5 -->
+  <text y="242" class="l8">
+    <tspan class="yel">[~]</tspan>
+    <tspan class="norm"> Stage 5 / Correlate  </tspan>
+    <tspan class="dim">metasploit</tspan>
+    <tspan class="norm"> ·  </tspan>
+    <tspan class="yel">exploit/multi/http/apache_normalize_path_rce suggested</tspan>
+  </text>
+
+  <!-- hybridChains -->
+  <text y="260" class="l9">
+    <tspan class="blu">[+]</tspan>
+    <tspan class="norm"> hybridChains         </tspan>
+    <tspan class="dim">correlate</tspan>
+    <tspan class="norm">  ·  </tspan>
+    <tspan class="grn">7 attack chains · cors_to_csrf[100] · inject_to_rce[100]</tspan>
+  </text>
+
+  <!-- Summary box -->
+  <rect y="274" width="784" height="52" rx="4" class="bar2 l10"/>
+  <text y="292" class="l10">
+    <tspan class="dim">  findings  </tspan>
+    <tspan class="wht">67</tspan>
+    <tspan class="dim">  ·  critical </tspan>
+    <tspan class="red">3</tspan>
+    <tspan class="dim">  ·  high </tspan>
+    <tspan class="yel">12</tspan>
+    <tspan class="dim">  ·  chains </tspan>
+    <tspan class="grn">7</tspan>
+    <tspan class="dim">  ·  verified </tspan>
+    <tspan class="grn">8</tspan>
+    <tspan class="dim">  ·  OWASP </tspan>
+    <tspan class="blu">A01 A03 A05 A07</tspan>
+  </text>
+  <text y="312" class="l11 dim">  topRank[0]: SQL Injection (Error-Based) · exploitability 95 · verified_exploitable</text>
+
+  <!-- Prompt cursor -->
+  <text y="338" class="l11 blu">❯ </text>
+  <rect x="22" y="324" width="8" height="14" rx="1" fill="#58a6ff" class="cur l11"/>
+</g>
+</svg>

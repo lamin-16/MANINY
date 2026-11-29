@@ -1,88 +1,45 @@
-<p align="center">
-  <img src="assets/banner.svg" alt="MANINY DIGITAL" width="100%"/>
-</p>
+<div align="center">
 
-<p align="center">
-  <img src="https://img.shields.io/badge/Node.js-%E2%89%A520.0-339933?style=flat-square&logo=node.js&logoColor=white"/>
-  <img src="https://img.shields.io/badge/TypeScript-5.7-3178c6?style=flat-square&logo=typescript&logoColor=white"/>
-  <img src="https://img.shields.io/badge/Runtime_deps-0-brightgreen?style=flat-square"/>
-  <img src="https://img.shields.io/badge/Tests-84_passing-success?style=flat-square"/>
-  <img src="https://img.shields.io/badge/Version-0.3.0-blueviolet?style=flat-square"/>
-  <img src="https://img.shields.io/badge/License-MIT-blue?style=flat-square"/>
-  <img src="https://img.shields.io/badge/Termux-ready-orange?style=flat-square&logo=android&logoColor=white"/>
-</p>
+<img src="assets/banner.svg" alt="MANINY DIGITAL" width="100%"/>
+
+<img src="assets/terminal.svg" alt="MANINY Terminal Demo" width="100%"/>
+
+<br/><br/>
+
+[![Node.js](https://img.shields.io/badge/Node.js-%E2%89%A520-339933?style=for-the-badge&logo=node.js&logoColor=white)](https://nodejs.org)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178c6?style=for-the-badge&logo=typescript&logoColor=white)](https://typescriptlang.org)
+[![Tests](https://img.shields.io/badge/Tests-113%20passing-3fb950?style=for-the-badge&logo=checkmarx&logoColor=white)](#test-suite)
+[![Version](https://img.shields.io/badge/Version-0.5.0-8b5cf6?style=for-the-badge)](https://github.com/lamin-16/MANINY/releases)
+[![Zero deps](https://img.shields.io/badge/Runtime_deps-0-orange?style=for-the-badge)](package.json)
+[![License](https://img.shields.io/badge/License-MIT-blue?style=for-the-badge)](LICENSE)
+[![Termux](https://img.shields.io/badge/Termux-ready-a3e635?style=for-the-badge&logo=android&logoColor=black)](https://termux.dev)
 
 <br/>
 
-> **MANINY DIGITAL** is a CLI security scanner, hybrid chain correlator, and multi-agent JSON output tool built in pure TypeScript.  
-> Session-aware · WAF-conscious · httpx-compatible · Runs on Node.js ≥ 20 with **zero runtime dependencies**.
+**A CLI security scanner, exploit chain correlator, and multi-tool Bug Bounty pipeline** — built in pure TypeScript with zero runtime dependencies. Session-aware · WAF-conscious · httpx-compatible · Runs on any Node.js ≥ 20 environment including Android/Termux.
+
+<br/>
+
+[Quick Start](#quick-start) · [Bug Bounty Mode](#bug-bounty-mode) · [Detection Engine](#detection-engine) · [Architecture](#architecture) · [CLI Reference](#cli-reference)
+
+</div>
 
 ---
 
-## Table of Contents
+## Why MANINY?
 
-- [What's New in v0.3.0](#whats-new-in-v030)
-- [Features](#features)
-- [Architecture](#architecture)
-- [Module Reference](#module-reference)
-- [Installation](#installation)
-- [Usage](#usage)
-  - [CLI Flags](#cli-flags)
-  - [Session & Auth](#session--auth)
-  - [httpx Pipeline](#httpx-pipeline)
-  - [Output Modes](#output-modes)
-- [Detection Engine](#detection-engine)
-  - [SQL Injection — 3 Independent Methods](#sql-injection--3-independent-methods)
-  - [XSS Reflection](#xss-reflection)
-  - [Path Traversal](#path-traversal)
-  - [JWT Weakness Analysis](#jwt-weakness-analysis)
-  - [Technology Fingerprinting](#technology-fingerprinting)
-  - [CORS Multi-Vector Testing](#cors-multi-vector-testing)
-- [hybridChains Algorithm](#hybridchains-algorithm)
-- [Scoring Formula](#scoring-formula)
-- [Test Suite](#test-suite)
-- [Termux Quick Start](#termux-quick-start)
-- [Responsible Use](#responsible-use)
-- [License](#license)
+Most security tools solve one problem. MANINY solves the whole pipeline — from subdomain discovery to a structured, chain-correlated JSON attack report — with a single command.
 
----
-
-## What's New in v0.3.0
-
-| Module | Change |
-|--------|--------|
-| `differential-injection-prober` | 3-method SQL detection: **error-based**, **boolean-based**, **time-based blind** |
-| `differential-injection-prober` | XSS with unique-marker reflection + encoding verification |
-| `differential-injection-prober` | Path traversal with `/etc/passwd` / `win.ini` content confirmation |
-| `differential-injection-prober` | Open redirect with live `Location:` header verification |
-| `session-manager` | Cookie jar, `Bearer` token, custom headers — per-scan, in-memory only |
-| `rate-limiter` | Per-host request throttling (configurable, default 300 ms) |
-| `tech-fingerprinter` | 30+ server/framework/WAF/CDN signatures from response headers |
-| `jwt-analyzer` | `alg:none` bypass, weak algorithm, expired token, sensitive payload claims |
-| `http-auth-session-prober` | CORS multi-origin testing (3 origins including `null`) + `Vary: Origin` check |
-| `runner` | Concurrency worker pool, httpx NDJSON stdin pipe mode |
-| `cli` | 6 new flags: `--cookie`, `--bearer-token`, `--header`, `--rate-limit`, `--concurrency`, `--from-httpx-pipe` |
-| `AttackReport` | New `techFingerprints[]` section |
-| Tests | **84 tests** across 3 suites (up from 54) |
-
----
-
-## Features
-
-| Feature | Description |
-|---------|-------------|
-| 🔒 **Allow-host boundary** | Strict `--allow-hosts` gate — deny by default, no request leaves without explicit approval |
-| 🧬 **4-method differential injection** | Error-based, boolean-based, time-based SQL + XSS with unique marker + path traversal with content proof |
-| 🔑 **JWT weakness analyzer** | Detects `alg:none` bypass, weak HMAC, expired tokens, sensitive payload data |
-| 🌐 **Tech fingerprinter** | 30+ signatures across servers, frameworks, WAFs, CDNs — version disclosure findings |
-| 🍪 **Session-aware probing** | Cookie jar, `Bearer` token, custom headers propagated across all probe phases |
-| ⛓ **Hybrid chain correlation** | `hybridChains()` groups findings by host into typed, scored attack chains |
-| 🌍 **CORS multi-vector** | Tests 3 origin vectors including `null` (sandbox iframe) + `Vary: Origin` check |
-| 🤖 **httpx pipeline** | `httpx -l targets.txt -json | maniny --from-httpx-pipe` — fits your existing workflow |
-| 🚦 **Rate limiter** | Per-host throttling — polite and WAF-evasion-aware |
-| 📋 **OWASP Top 10 2021** | Automatic compliance mapping for all findings |
-| 📦 **Zero runtime deps** | Only `typescript` + `@types/node` as devDependencies |
-| 📱 **Termux-ready** | Pure Node.js built-ins — works on Android without native modules |
+| Capability | Existing tools | MANINY |
+|------------|---------------|--------|
+| SQL injection | sqlmap (single tool) | 3 independent methods — error-based, boolean-based, time-based blind |
+| XSS | many scanners | Unique-marker reflection + encoding context verification |
+| Output | text / XML / HTML | Always-structured JSON — feeds directly into other tools |
+| Chain correlation | manual analysis | `hybridChains()` — automatic typed exploit chain detection |
+| Multi-tool orchestration | bash scripts | 6-adapter pipeline with scope enforcement and rate limiting |
+| Session auth | per-tool config | Cookie jar + Bearer token + custom headers across all stages |
+| Mobile/Termux | rarely works | First-class support, zero native modules |
+| Zero runtime deps | depends on many | Only `typescript` + `@types/node` as devDeps |
 
 ---
 
@@ -90,305 +47,296 @@
 
 ```mermaid
 flowchart TD
-    CLI["cli.ts\nArg parsing · Session builder · Flag dispatch"]
+    CLI(["cli.ts — Arg parser · Session builder · Mode dispatch"])
 
-    CLI --> RUNNER["runner.ts\nConcurrency pool · httpx pipe · Orchestrator"]
+    CLI -->|"--bug-bounty"| BB["modes/bug-bounty.ts\nFull pipeline mode"]
+    CLI -->|"standard"| RUN["runner.ts — Standard scan"]
 
-    RUNNER --> GATE["host-validator.ts\nfilterAllowedUrls()  —  deny by default"]
-    GATE -->|rejected| WARN["stderr warning → skip"]
-    GATE -->|allowed| POOL
+    BB --> REG["orchestrator/tool-registry.ts\nDetects installed tools at runtime"]
+    BB --> SCV["orchestrator/scope-validator.ts\nCIDR · wildcard · exclude enforcement"]
 
-    subgraph POOL["Worker Pool (--concurrency N)"]
-      direction TB
-      W1["Worker 1"] 
-      W2["Worker 2"]
-      WN["Worker N"]
+    REG --> PIPE["orchestrator/pipeline.ts\n6-stage worker pool"]
+
+    subgraph P1["Stage 1 — Discovery"]
+        SF["adapters/subfinder.ts\nSubdomain enumeration"]
     end
 
-    POOL --> RL["rate-limiter.ts\nPer-host throttle (--rate-limit ms)"]
-    RL --> STATIC
-
-    subgraph STATIC["Phase 1 — Static Analysis (zero network)"]
-      direction LR
-      H["headers-stage"]
-      A["auth-stage"]
-      I["injection-stage"]
-      C["cors-stage"]
+    subgraph P2["Stage 2 — Crawl"]
+        KA["adapters/katana.ts\nJS-aware spider"]
     end
 
-    STATIC --> LIVE
-
-    subgraph LIVE["Phase 2 — Live HTTP Probe"]
-      LP["live-probe-runner\nHEAD→GET · header analysis"]
-      TF["tech-fingerprinter\n30+ server/WAF/CDN signatures"]
-      JA["jwt-analyzer\nalg:none · weak alg · expiry · payload"]
-      LP --> TF & JA
+    subgraph P3["Stage 3 — Scan (parallel)"]
+        NU["adapters/nuclei.ts\n9000+ templates"]
+        NK["adapters/nikto.ts\nWeb scanner"]
     end
 
-    LIVE --> AUTH
-
-    subgraph AUTH["Phase 3 — Auth & CORS Probe"]
-      AP["http-auth-session-prober\n3-origin CORS test · Cookie flags · Vary check"]
-      SM["session-manager\nCookie jar · Bearer · Custom headers"]
-      AP <--> SM
+    subgraph P4["Stage 4 — Deep Probe"]
+        LP["core/live-probe-runner.ts\nTech fingerprint · JWT · Headers"]
+        AP["core/http-auth-session-prober.ts\n3-origin CORS · Cookie flags"]
+        DP["core/differential-injection-prober.ts\n6-method injection engine"]
+        SP["core/ssrf-prober.ts · subdomain-takeover.ts"]
     end
 
-    AUTH --> DIFF
-
-    subgraph DIFF["Phase 4 — Differential Injection"]
-      E["Error-based SQL\n40+ DB error patterns"]
-      B["Boolean-based SQL\ntrue/false condition delta"]
-      T["Time-based SQL blind\nSLEEP / WAITFOR delay"]
-      X["XSS Reflection\nUnique marker + encoding check"]
-      TR["Path Traversal\n/etc/passwd · win.ini content proof"]
-      OR["Open Redirect\nLocation header verification"]
+    subgraph P5["Stage 5 — Intelligence"]
+        MS["adapters/metasploit.ts\nModule suggestions from CVE map"]
+        BS["adapters/burpsuite.ts\nREST API scan"]
     end
 
-    DIFF --> ELITE["elite-attack-engine.ts\nRisk escalation · Reproduction matrix"]
-    ELITE --> DEDUP["deduplicator.ts\nuniqueById() — O(n) deterministic"]
-    DEDUP --> CHAIN["exploit-chain-verifier.ts\nhybridChains() · scoreChain() · OWASP compliance"]
+    PIPE --> P1 --> P2 --> P3 --> P4 --> P5
 
-    CHAIN --> OUTPUT
+    P5 --> EE["core/elite-attack-engine.ts\nRisk escalation · Reproduction steps"]
+    EE --> DD["utils/deduplicator.ts\nuniqueById() — O(n) deterministic"]
+    DD --> CV["core/exploit-chain-verifier.ts\nhybridChains() · scoreChain() · OWASP"]
 
-    subgraph OUTPUT["JSON Output (stdout only)"]
-      D1["default — summary + findings + chains"]
-      D2["--attack-report — all sections incl. techFingerprints"]
-      D3["--elite-matrix — chains + reproduction steps"]
-      D4["--top-exploitability-rank — verified findings sorted"]
-    end
+    RUN --> STATIC["Static Stages\nheaders · auth · injection · cors"]
+    STATIC --> P4
+
+    CV --> OUT(["JSON → stdout\n--attack-report · --elite-matrix · --top-rank · default"])
 ```
 
 ---
 
-### Request lifecycle
+## What's New
 
-```mermaid
-sequenceDiagram
-    participant U  as User / httpx pipe
-    participant C  as cli.ts
-    participant R  as runner.ts
-    participant RL as RateLimiter
-    participant SM as SessionManager
-    participant D  as diff-prober
+### v0.5.0 — Bug Bounty Pipeline
 
-    U->>C: maniny --allow-hosts X --cookie S --attack-report
-    C->>R: runScan(config)
-    R->>SM: new SessionManager(cookies, bearer, headers)
-    R->>RL: new RateLimiter(rateLimitMs)
+| Module | Description |
+|--------|-------------|
+| `src/adapters/` | **6 tool adapters**: subfinder · katana · nuclei · nikto · metasploit · burpsuite |
+| `src/orchestrator/scope-validator.ts` | CIDR, wildcard, and exclude-list scope enforcement. Refuses to run without `authorization.confirmed: true` |
+| `src/orchestrator/tool-registry.ts` | Detects installed tools at runtime — gracefully skips missing ones |
+| `src/orchestrator/pipeline.ts` | 6-stage worker pool: discovery → crawl → scan → probe → intelligence → correlate |
+| `src/modes/bug-bounty.ts` | Full pipeline entry point with banner, stage log, and scope gate |
+| `--bug-bounty` `--scope-file` `--pipeline` `--list-tools` `--init-scope` | 5 new CLI flags |
+| `--burp-api-url` `--burp-api-key` | Burp Suite Enterprise/Pro REST API integration |
 
-    loop Per allowed URL (concurrency pool)
-        R->>RL: throttle(host)
-        R->>SM: buildHeaders()
-        SM-->>R: { Cookie, Authorization, X-… }
-        R->>D: runDifferentialProbe(url, session)
-        D->>D: baseline GET
-        D->>D: error-based SQL
-        D->>D: boolean-based SQL
-        D->>D: time-based SQL (if baseline < 800ms)
-        D->>D: XSS unique marker
-        D->>D: path traversal + content verify
-        D->>D: open redirect + Location check
-        D-->>R: DifferentialResult { findings[] }
-    end
+### v0.4.0 — Active Detection
 
-    R->>R: uniqueById() + hybridChains() + scoreChain()
-    R-->>C: AttackReport
-    C->>U: JSON → stdout
-```
+| Module | Description |
+|--------|-------------|
+| `core/ssrf-prober.ts` | 8 SSRF payloads × 15 response indicators (AWS/GCP/Azure metadata, private IPs) |
+| `core/subdomain-takeover.ts` | 17 service fingerprints: GitHub Pages, S3, Heroku, Vercel, Netlify, Shopify… |
+| `.github/workflows/ci.yml` | CI on Node 20 & 22 on every push |
+| `.github/workflows/release.yml` | Auto-builds and publishes release archive on `v*` tag |
 
----
+### v0.3.0 — Detection Engine
 
-## Module Reference
-
-### New in v0.3.0
-
-| File | Purpose |
-|------|---------|
-| `src/core/session-manager.ts` | Cookie jar + Bearer token + custom headers. In-memory, never persisted to disk |
-| `src/core/rate-limiter.ts` | Per-host request throttle. Polite default: 300 ms. Set to 0 for unrestricted |
-| `src/core/tech-fingerprinter.ts` | 30+ tech signatures from headers. Emits version-disclosure and WAF-detected findings |
-| `src/core/jwt-analyzer.ts` | Extracts JWTs from headers/body. Checks `alg:none`, weak HMAC, expired, sensitive payload |
-
-### Core modules
-
-| File | Key exports |
-|------|-------------|
-| `exploit-chain-verifier.ts` | `hybridChains`, `scoreChain`, `buildComplianceResults`, `buildAgentOutputs`, `buildSummary` |
-| `differential-injection-prober.ts` | `runDifferentialProbe` — 6 detection methods, every finding is verified with evidence |
-| `http-auth-session-prober.ts` | `probeAuthSession` — multi-origin CORS, cookie flags, `Vary` header |
-| `live-probe-runner.ts` | `probeAndAnalyse` — session-aware HEAD→GET, tech fingerprint, JWT scan |
-| `elite-attack-engine.ts` | `runEliteEngine` — risk escalation via typed `RiskMethod` rules |
-
-### Utilities
-
-| File | Key exports |
-|------|-------------|
-| `deduplicator.ts` | `uniqueById`, `generateFindingId` (DJB2-XOR, deterministic), `generateScanId` |
-| `host-validator.ts` | `isHostAllowed`, `filterAllowedUrls`, `parseAllowedHosts` |
-| `http-client.ts` | `fetchUrl` — async HTTP/HTTPS, timeout, redirect, session headers |
-| `json-output.ts` | `printJson`, `warn`, `errorOut`, 4 format selectors |
+| Module | Description |
+|--------|-------------|
+| `core/differential-injection-prober.ts` | SQL: error-based, boolean-based, time-based blind · XSS unique-marker · path traversal content-proof · open redirect |
+| `core/jwt-analyzer.ts` | `alg:none` bypass · weak HMAC · expired token accepted · sensitive payload |
+| `core/tech-fingerprinter.ts` | 30+ server/framework/WAF/CDN signatures → version disclosure findings |
+| `core/session-manager.ts` | Cookie jar + Bearer token + custom headers, in-memory per scan |
+| `core/rate-limiter.ts` | Per-host throttling — polite and WAF-evasion-aware |
 
 ---
 
 ## Installation
 
 ```bash
+# Clone
 git clone https://github.com/lamin-16/MANINY.git
 cd MANINY
-npm install       # typescript + @types/node only
-npm run build     # tsc → dist/
-npm test          # 84 tests across 3 suites
+
+# Install devDeps (typescript + @types/node only)
+npm install
+
+# Build
+npm run build
+
+# Verify — 113 tests
+npm test
 ```
 
-> **Termux:** See [Termux Quick Start](#termux-quick-start).  
-> The `dist/` folder ships pre-compiled — `node dist/cli.js` works immediately.
+> The `dist/` folder ships **pre-compiled**. `node dist/cli.js` works immediately without build.
 
 ---
 
-## Usage
+## Quick Start
 
-### CLI Flags
+```bash
+# Standard scan — static + live + differential
+node dist/cli.js \
+  --allow-hosts "api.example.com" \
+  --target-urls "https://api.example.com/v1/users?id=1" \
+  --attack-report
+
+# With authenticated session
+node dist/cli.js \
+  --allow-hosts "app.example.com" \
+  --target-urls "https://app.example.com/dashboard?ref=1" \
+  --cookie "session=abc123" \
+  --bearer-token "eyJhbGci..." \
+  --attack-report
+
+# Bug Bounty full pipeline
+node dist/cli.js \
+  --bug-bounty \
+  --scope-file scope.json \
+  --pipeline full \
+  --attack-report
+```
+
+---
+
+## CLI Reference
 
 ```
-MANINY DIGITAL v0.3.0 — Elite Offensive Security CLI
+MANINY DIGITAL v0.5.0 — Elite Offensive Security CLI
 
 Usage:
   maniny --allow-hosts <hosts> --target-urls <urls> [flags]
   httpx -l targets.txt -json | maniny --allow-hosts "*.example.com" --from-httpx-pipe --attack-report
 
-Required (or --from-httpx-pipe):
-  --allow-hosts <hosts>          Comma-separated allow-list. Wildcards: *.example.com  Catch-all: *
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+REQUIRED (or --from-httpx-pipe):
+  --allow-hosts <hosts>          Comma-separated allow-list of target hostnames.
+                                 Wildcard: *.example.com   Catch-all: *
   --target-urls <urls>           Comma-separated list of target URLs.
 
-Output (choose one; default: summary + findings + chains):
-  --attack-report                Full JSON report (all sections).
-  --top-exploitability-rank      Sorted verified findings by exploitability (max 20).
-  --elite-matrix                 Hybrid exploit chains with reproduction steps.
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+OUTPUT  (choose one — default: summary + findings + chains):
+  --attack-report                Full JSON: all sections including agents, compliance, techFingerprints.
+  --top-exploitability-rank      Sorted array of verified_exploitable findings (max 20).
+  --elite-matrix                 hybridChains[] with scores and reproduction steps.
 
-Session / Auth:
-  --cookie "name=value"          Session cookie — repeatable, multiple cookies OK.
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+SESSION & AUTH:
+  --cookie "name=value"          Session cookie — repeatable.
   --bearer-token <token>         Authorization: Bearer <token>.
   --header "Name: Value"         Custom request header — repeatable.
 
-Performance:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ACTIVE DETECTION:
+  --check-ssrf                   Enable SSRF via parameter injection (8 payloads × 15 indicators).
+  --check-takeover               Enable subdomain takeover fingerprinting (17 services).
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+PERFORMANCE:
   --concurrency <n>              Parallel URL probes (default: 3, max: 20).
   --rate-limit <ms>              Per-host delay between requests (default: 300).
   --timeout <ms>                 Per-request timeout (default: 7000).
 
-Integration:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+INTEGRATION:
   --from-httpx-pipe              Read httpx NDJSON from stdin.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+BUG BOUNTY MODE:
+  --bug-bounty                   Activate full multi-tool pipeline.
+  --scope-file <path>            Path to your JSON scope file (required with --bug-bounty).
+  --pipeline <mode>              full | light | discovery-only | scan-only  (default: full).
+  --burp-api-url <url>           Burp Suite Enterprise/Pro REST API base URL.
+  --burp-api-key <key>           Burp REST API authentication key.
+  --list-tools                   Print detected tool versions and availability, then exit.
+  --init-scope                   Print a scope file template to stdout, then exit.
 
   -h, --help                     Print this help.
 ```
 
 ---
 
-### Session & Auth
+## Bug Bounty Mode
+
+### Step 1 — Generate scope file
 
 ```bash
-# Cookie-based session
-maniny --allow-hosts "app.example.com" \
-       --target-urls "https://app.example.com/api/v1/users?id=42" \
-       --cookie "session=abc123; csrfToken=xyz789" \
-       --attack-report
-
-# Bearer token (API / JWT)
-maniny --allow-hosts "api.example.com" \
-       --target-urls "https://api.example.com/v2/admin/users" \
-       --bearer-token "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." \
-       --attack-report
-
-# Custom headers + both auth types
-maniny --allow-hosts "*.example.com" \
-       --target-urls "https://api.example.com/graphql?query=users" \
-       --cookie "session=abc" \
-       --bearer-token "eyJ..." \
-       --header "X-API-Version: 2" \
-       --header "X-Client-ID: maniny-audit" \
-       --concurrency 5 --rate-limit 200 \
-       --attack-report
+node dist/cli.js --allow-hosts x --target-urls http://x --init-scope > scope.json
 ```
 
----
+Edit `scope.json`:
 
-### httpx Pipeline
-
-```bash
-# Discover live hosts with httpx, pipe directly into MANINY
-httpx -l targets.txt -json | \
-  maniny --allow-hosts "*.example.com" \
-         --from-httpx-pipe \
-         --cookie "session=abc123" \
-         --attack-report > report.json
-
-# Full recon pipeline
-subfinder -d example.com -silent | \
-  httpx -json -silent | \
-  maniny --allow-hosts "*.example.com" \
-         --from-httpx-pipe \
-         --elite-matrix
-```
-
----
-
-### Output Modes
-
-#### Default
-```bash
-maniny --allow-hosts example.com \
-       --target-urls "http://example.com/admin?id=1&token=xyz"
-```
 ```json
 {
-  "scanId":    "scan-mwwxd3f1-k9z2m",
-  "timestamp": "2026-11-26T12:00:00.000Z",
-  "version":   "0.3.0",
-  "summary":   { "total": 10, "critical": 2, "high": 5, "chains": 4 },
-  "findings":  [ ... ],
-  "hybridChains": [ ... ]
+  "program": "HackerOne — example.com",
+  "platform": "HackerOne",
+  "authorization": {
+    "confirmed": true,
+    "authorizedBy": "Example Corp Security Team",
+    "date": "2026-11-28",
+    "reference": "https://hackerone.com/example"
+  },
+  "scope": {
+    "includes": ["*.example.com", "api.example.com", "10.0.1.0/24"],
+    "excludes": ["legacy.example.com", "admin.example.com"]
+  },
+  "constraints": {
+    "rateLimitRps": 10,
+    "noDos": true,
+    "noDataExfil": true
+  }
 }
 ```
 
-#### `--attack-report` (full)
+> **The tool refuses to run if `authorization.confirmed` is not `true`.** This is enforced at runtime — not an optional check.
+
+### Step 2 — Check available tools
+
+```bash
+node dist/cli.js --allow-hosts x --target-urls http://x \
+  --bug-bounty --scope-file scope.json --list-tools
+```
+
 ```json
 {
-  "findings":              [ ... ],
-  "hybridChains":          [ ... ],
-  "topExploitabilityRank": [ ... ],
-  "agents":                [ ... ],
-  "compliance":            [ ... ],
-  "techFingerprints": [
-    {
-      "host": "example.com",
-      "techs": [
-        { "name": "Nginx",  "category": "server",  "version": "1.24.0" },
-        { "name": "PHP",    "category": "language", "version": "8.2.1" }
-      ],
-      "wafDetected": false
-    }
+  "tools": [
+    { "name": "subfinder",  "available": true,  "version": "v2.6.3",  "installCmd": "go install ..." },
+    { "name": "katana",     "available": true,  "version": "v1.1.0",  "installCmd": "go install ..." },
+    { "name": "nuclei",     "available": true,  "version": "v3.2.0",  "installCmd": "go install ..." },
+    { "name": "nikto",      "available": false, "version": null,      "installCmd": "pkg install perl ..." },
+    { "name": "metasploit", "available": false, "version": null,      "installCmd": "pkg install ruby ..." },
+    { "name": "burpsuite",  "available": false, "version": null,      "installCmd": "portswigger.net/burp" }
   ]
 }
 ```
 
-#### `--elite-matrix`
-```json
-[
-  {
-    "id":        "chain-finding-3c8a1d02",
-    "host":      "example.com",
-    "title":     "CORS Misconfiguration → CSRF / Session Hijack Chain",
-    "chainType": "cors_to_csrf",
-    "score":     100,
-    "findings":  [ ... ],
-    "reproductionSteps": [
-      "Confirm CORS arbitrary-origin reflection (see CORS finding).",
-      "Identify an authenticated action endpoint (see auth finding).",
-      "Host a page at the attacker origin that makes a credentialed cross-origin request.",
-      "On victim visit, the victim's cookies are sent and the response is readable."
-    ],
-    "impact": "An attacker on any domain can forge credentialed requests as an authenticated victim..."
-  }
-]
+### Step 3 — Run
+
+```bash
+# Full pipeline — all 6 stages
+node dist/cli.js \
+  --bug-bounty \
+  --scope-file scope.json \
+  --pipeline full \
+  --cookie "session=YOUR_TOKEN" \
+  --rate-limit 300 \
+  --attack-report | tee report.json
+
+# Light — no nikto, no metasploit
+node dist/cli.js --bug-bounty --scope-file scope.json --pipeline light --attack-report
+
+# Discovery only — subfinder + katana, no probing
+node dist/cli.js --bug-bounty --scope-file scope.json --pipeline discovery-only
+
+# Scan only — skip discovery, run nuclei + maniny on seeds
+node dist/cli.js \
+  --bug-bounty --scope-file scope.json --pipeline scan-only \
+  --target-urls "https://api.example.com,https://app.example.com"
+```
+
+### Pipeline Stages
+
+```
+Stage 1  Discovery   subfinder  → subdomains → scope filter
+Stage 2  Crawl       katana     → endpoints  → scope filter
+Stage 3  Scan        nuclei     → CVE templates (parallel with nikto)
+         Scan        nikto      → web vulnerabilities
+Stage 4  Probe       maniny     → 6-method injection + SSRF + takeover
+Stage 5  Intelligence metasploit → module suggestions from tech fingerprints
+         Intelligence burpsuite  → REST API active scan (if configured)
+Stage 6  Correlate   hybridChains + OWASP + topRank → PipelineResult JSON
+```
+
+### With Burp Suite Enterprise
+
+```bash
+node dist/cli.js \
+  --bug-bounty \
+  --scope-file scope.json \
+  --pipeline full \
+  --burp-api-url "http://burp-enterprise:8080" \
+  --burp-api-key "YOUR_API_KEY" \
+  --attack-report
 ```
 
 ---
@@ -397,122 +345,99 @@ maniny --allow-hosts example.com \
 
 ### SQL Injection — 3 Independent Methods
 
-```
-Method 1: Error-based  (fastest · highest confidence)
-  Payload: '  →  Checks response body for 40+ DB error patterns
-  Covered: MySQL · PostgreSQL · MSSQL · Oracle · SQLite · ODBC
-  Evidence: Exact SQL error string from the response body
-  Status:   verified_exploitable
+| Method | Payload | Signal | Confidence |
+|--------|---------|--------|------------|
+| **Error-based** | `'` `' OR ''='` | 40+ DB error patterns in body | Very High |
+| **Boolean-based** | `' AND '1'='1` vs `' AND '1'='2` | Body length delta > 150 bytes | High |
+| **Time-based blind** | `'; SLEEP(3)--` `'; WAITFOR DELAY '0:0:3'--` | Response time > baseline + 2500ms | High |
 
-Method 2: Boolean-based  (behavioral · no error output needed)
-  Payload: param=' AND '1'='1  vs  param=' AND '1'='2
-  Signal:  TRUE ≈ baseline body length, FALSE body differs > 150 bytes
-  Evidence: Body length delta with exact byte counts
-  Status:   verified_exploitable
+Covered databases: MySQL · PostgreSQL · MSSQL · Oracle · SQLite · ODBC
 
-Method 3: Time-based blind  (last resort · works on blind targets)
-  Payload: '; SLEEP(3)--  /  '; WAITFOR DELAY '0:0:3'--  /  pg_sleep(3)
-  Signal:  responseTime > baseline + 2500ms
-  Guard:   Only runs when baseline < 800ms (avoids false positives)
-  Evidence: Exact timing delta in milliseconds
-  Status:   verified_exploitable
-```
+All three methods produce `status: "verified_exploitable"` with concrete evidence in the finding.
 
 ### XSS Reflection
 
 ```
-Marker:   mnn<random 8-char hex>  — unique per parameter per scan
-Payloads: <mnnXXXX> · "><mnnXXXX> · '><mnnXXXX> · mnnXXXX"><img src=x>
-Check:    Marker appears unencoded in body AND NOT as &lt;mnnXXXX&gt;
-Guard:    Content-Type must be text/html or text/plain
-Evidence: Exact payload + marker reflected verbatim
-Status:   verified_exploitable
+Marker   : mnn<8-char random>  — unique per parameter per scan
+Payloads : <mnnXXXX>  ·  "><mnnXXXX>  ·  '><mnnXXXX>  ·  mnnXXXX"><img src=x>
+Check    : marker in body unencoded  AND  NOT as &lt;mnnXXXX&gt;
+Guard    : Content-Type must be text/html or text/plain
+Evidence : exact payload + unencoded marker position
 ```
 
 ### Path Traversal
 
 ```
-Payloads: ../../../etc/passwd · ..%2f..%2f..%2fetc%2fpasswd
-          ..%252f..%252fetc%252fpasswd (double-encoded)
-          ..\..\..\windows\win.ini · ..%5c..%5cwin.ini
+Payloads : ../../../etc/passwd
+           ..%2f..%2f..%2fetc%2fpasswd
+           ..%252f..%252fetc%252fpasswd  (double-encoded)
+           ..\..\..\windows\win.ini
 
-Linux proof:   response body contains 'root:x:0:0'  /  '/bin/bash'
-Windows proof: response body contains '[boot loader]'  /  'for 16-bit app'
-
-Status:   verified_exploitable (content-confirmed only)
+Linux confirmed : body contains 'root:x:0:0'  or  '/bin/bash'
+Windows confirmed: body contains '[boot loader]'  or  'for 16-bit app'
 ```
+
+### SSRF
+
+```
+Payloads : http://169.254.169.254/latest/meta-data/   (AWS IMDSv1)
+           http://metadata.google.internal/            (GCP)
+           http://100.100.100.200/latest/meta-data/    (Alibaba)
+           http://169.254.169.254/metadata/instance    (Azure)
+           http://localhost/  · http://127.0.0.1/  · http://0.0.0.0/
+
+Indicators (15): ami-id · instance-id · local-ipv4 · computeMetadata ·
+                 AccessKeyId · SecretAccessKey · 10.x.x.x · 192.168.x.x
+```
+
+### Subdomain Takeover — 17 Services
+
+GitHub Pages · AWS S3 · CloudFront · Heroku · Netlify · Vercel · Shopify · Ghost · Tumblr · WordPress.com · Zendesk · Fastly · Azure · Unbounce · Cargo · Fly.io · Render
 
 ### JWT Weakness Analysis
 
 | Weakness | Severity | Detection |
 |----------|----------|-----------|
-| `alg: "none"` signature bypass | **Critical** | Header regex match |
-| Symmetric algorithm (HS256/384/512) | Medium | Algorithm allow-list |
-| Expired token accepted (`exp` elapsed) | **High** | `exp` claim < `Date.now()/1000` |
+| `alg: "none"` signature bypass | **Critical** | Header regex on base64url-decoded header |
+| Symmetric algorithm (HS256/384/512) | Medium | Algorithm allow-list check |
+| Expired token accepted (`exp` elapsed) | **High** | `exp < Date.now()/1000` |
 | Sensitive claim in payload | **High** | Key name pattern match |
 
-JWTs are extracted automatically from:
-- `Authorization: Bearer <token>` header
-- Any `ey...` pattern embedded in response body
+JWTs extracted from: `Authorization: Bearer <token>` header · `ey...` pattern in response body.
 
-### Technology Fingerprinting
+### Technology Fingerprinting — 30+ Signatures
 
-30+ signatures across 5 categories:
+| Category | Detected |
+|----------|---------|
+| Server | Nginx · Apache · IIS · Lighttpd · OpenResty · Caddy · Gunicorn · Kestrel · Tomcat |
+| Language | PHP (with version) · ASP.NET · Mono |
+| Framework | Express.js · Next.js · WordPress · Drupal · Shopify · Joomla · Magento · Laravel · Django |
+| CDN | Cloudflare · CloudFront · Fastly · Akamai · Varnish |
+| WAF | Sucuri · Imperva/Incapsula · ModSecurity · Fastly WAF · body-pattern detection |
 
-| Category | Technologies detected |
-|----------|-----------------------|
-| Server | Nginx, Apache, IIS, Lighttpd, OpenResty, Caddy, Gunicorn, Kestrel, Tomcat |
-| Language | PHP (with version), ASP.NET, Mono |
-| Framework | Express.js, Next.js, WordPress, Drupal, Shopify, Joomla, Magento, Laravel, Django |
-| CDN | Cloudflare, CloudFront, Fastly, Akamai, Varnish |
-| WAF | Sucuri, Imperva/Incapsula, ModSecurity, Fastly WAF, Generic WAF (body patterns) |
+Version → `low` finding. WAF → `info` finding + time-based SQL disabled downstream.
 
-**Version disclosure** → `low` severity finding  
-**WAF detected** → `info` finding + downstream probes are WAF-aware (time-based SQL disabled)
-
-### CORS Multi-Vector Testing
+### CORS Multi-Vector
 
 ```
-Origin 1: https://evil.maniny-probe.example  — standard attacker origin
-Origin 2: null                               — sandbox iframe bypass
-Origin 3: https://evil.example.com           — typosquatting variant
+Tests 3 origins :  https://evil.maniny-probe.example
+                   null                               ← sandbox iframe bypass
+                   https://evil.example.com           ← typosquatting variant
 
-For each origin, checks:
-  ✓ Access-Control-Allow-Origin reflects the sent origin?
-  ✓ Access-Control-Allow-Credentials: true?
-  ✓ Vary: Origin present? (cache poisoning risk if absent)
+For each origin :  ACAO reflects sent origin?
+                   ACAC: true?
+                   Vary: Origin present?
 
-Fully exploitable (critical):  ACAO=attacker-origin + ACAC=true
-Wildcard + credentials (high): ACAO=* + ACAC=true
-Missing Vary (low):            ACAO set but Vary: Origin absent
+Exploitable (critical) :  ACAO = attacker + ACAC = true
+Wildcard (high)        :  ACAO = * + ACAC = true
+Missing Vary (low)     :  ACAO set but Vary: Origin absent
 ```
 
 ---
 
-## `hybridChains` Algorithm
+## hybridChains Algorithm
 
-```mermaid
-flowchart LR
-    F["Finding[]"] --> GROUP["Group by host"]
-
-    GROUP --> H1["example.com\n[cors, auth, injection, headers]"]
-    GROUP --> H2["other.com\n[injection]"]
-
-    H2 -->|"< 2 high findings"| SKIP["→ no chain"]
-    H1 --> RULES["Test all ChainRules"]
-
-    RULES --> R1["cors + auth/csrf\n→ cors_to_csrf"]
-    RULES --> R2["cors + headers\n→ cors_to_csrf"]
-    RULES --> R3["injection + auth\n→ inject_to_rce"]
-    RULES --> R4["auth + injection/cors\n→ auth_bypass_to_data"]
-    RULES --> R5["fallback ≥2 high\n→ mixed"]
-
-    R1 & R2 & R3 & R4 & R5 --> SC["scoreChain()"]
-    SC --> SORT["Sort DESC by score"]
-    SORT --> OUT["HybridChain[]"]
-```
-
-**Chain type detection rules:**
+Findings are grouped by host. Within each group, typed chain rules detect cross-finding attack paths:
 
 | Chain type | Group A | Group B |
 |------------|---------|---------|
@@ -520,27 +445,107 @@ flowchart LR
 | `cors_to_csrf` | cors | headers, auth |
 | `inject_to_rce` | injection | injection, auth |
 | `auth_bypass_to_data` | auth | injection, cors, headers |
-| `mixed` | *(fallback)* | ≥ 2 critical/high findings on same host |
+| `mixed` | *(fallback: ≥ 2 critical/high findings on same host)* |
 
----
-
-## Scoring Formula
+**Scoring formula:**
 
 ```
-score = anchor + Σ( additionalᵢ × 0.25^i ) + chainBonus
+score = anchor + Σ( additionalᵢ × 0.25ⁱ ) + chainBonus
 
-  anchor     = highest exploitability finding in chain (0–100)
+  anchor     = highest exploitability finding  (0–100)
   decay      = 0.25 per additional finding (diminishing returns)
-  chainBonus = +10 for specific chain types / 0 for 'mixed'
+  chainBonus = +10 for specific types  /  0 for mixed
   cap        = 100
 ```
 
-| Findings | anchor | +add₁×0.25 | bonus | raw   | score |
-|----------|--------|------------|-------|-------|-------|
-| `[90, 70]` cors_to_csrf | 90 | +17.5 | +10 | 117.5 | **100** |
-| `[70, 50]` cors_to_csrf | 70 | +12.5 | +10 | 92.5  | **93**  |
-| `[80]` mixed             | 80 | —     | 0   | 80    | **80**  |
-| `[]`                     | —  | —     | —   | —     | **0**   |
+---
+
+## Integrations
+
+### httpx pipeline
+
+```bash
+# Discovery → live hosts → MANINY
+subfinder -d example.com -silent | \
+  httpx -json -silent | \
+  maniny --allow-hosts "*.example.com" \
+         --from-httpx-pipe \
+         --cookie "session=abc" \
+         --attack-report | tee report.json
+
+# Specific scope
+httpx -l targets.txt -json | \
+  maniny --allow-hosts "*.example.com" \
+         --from-httpx-pipe \
+         --elite-matrix
+```
+
+### Full recon pipeline
+
+```bash
+# 1. Enumerate
+subfinder -d example.com -silent > subdomains.txt
+
+# 2. Probe live
+cat subdomains.txt | httpx -json -silent > live.jsonl
+
+# 3. MANINY deep analysis
+cat live.jsonl | maniny \
+  --allow-hosts "*.example.com" \
+  --from-httpx-pipe \
+  --cookie "session=$SESSION" \
+  --check-ssrf \
+  --check-takeover \
+  --attack-report > final-report.json
+```
+
+---
+
+## Module Reference
+
+```
+src/
+├── types.ts                          All shared interfaces and type aliases
+├── cli.ts                            CLI entry — arg parsing, session, mode dispatch
+├── runner.ts                         Standard scan orchestrator
+│
+├── utils/
+│   ├── host-validator.ts             isHostAllowed · filterAllowedUrls · parseAllowedHosts
+│   ├── deduplicator.ts               uniqueById (DJB2-XOR, O(n)) · generateFindingId · generateScanId
+│   ├── http-client.ts                fetchUrl — async HTTP/HTTPS, timeout, redirect, session headers
+│   └── json-output.ts                printJson · warn · errorOut · 4 format selectors
+│
+├── core/
+│   ├── session-manager.ts            Cookie jar + Bearer + custom headers. In-memory, never on disk.
+│   ├── rate-limiter.ts               Per-host throttle. Default 300ms. Set 0 for unrestricted.
+│   ├── tech-fingerprinter.ts         30+ signatures. Version disclosure + WAF-detected findings.
+│   ├── jwt-analyzer.ts               Extracts from headers/body. alg:none · expired · sensitive.
+│   ├── live-probe-runner.ts          HEAD→GET + tech fingerprint + JWT analysis.
+│   ├── http-auth-session-prober.ts   3-origin CORS + cookie attribute flags + Vary check.
+│   ├── differential-injection-prober.ts  6 detection methods. All verified findings.
+│   ├── ssrf-prober.ts                8 SSRF payloads × 15 indicators per parameter.
+│   ├── subdomain-takeover.ts         17 service fingerprints.
+│   ├── elite-attack-engine.ts        Risk escalation + reproduction matrix.
+│   └── exploit-chain-verifier.ts     hybridChains · scoreChain · OWASP · agents · summary.
+│
+├── adapters/
+│   ├── adapter-base.ts               ToolAdapter interface · runProcess · parseNdjson
+│   ├── subfinder.ts                  Subdomain enumeration → scope-filtered targets
+│   ├── katana.ts                     JS-aware crawler → endpoint discovery
+│   ├── nuclei.ts                     Template scanner → structured Finding[]
+│   ├── nikto.ts                      Web scanner → parsed Finding[]
+│   ├── metasploit.ts                 CVE-to-module map + msfconsole search
+│   └── burpsuite.ts                  Enterprise/Pro REST API → scan lifecycle → Finding[]
+│
+├── orchestrator/
+│   ├── scope-validator.ts            CIDR · wildcard · exclude-list enforcement
+│   ├── tool-registry.ts              Runtime tool detection → ToolInfo[]
+│   ├── pipeline.ts                   6-stage worker pool with stage status tracking
+│   └── report-merger.ts             Merges all tool outputs into one AttackReport
+│
+└── modes/
+    └── bug-bounty.ts                Full pipeline entry — scope gate · banner · stage log
+```
 
 ---
 
@@ -549,35 +554,20 @@ score = anchor + Σ( additionalᵢ × 0.25^i ) + chainBonus
 ```bash
 npm test
 # npm run build
-# && node scripts/smoke-test.mjs        (28 tests)
-# && node scripts/test-hybrid-chains.mjs (26 tests)
-# && node scripts/test-new-modules.mjs   (30 tests)
-# ─────────────────────────────────────
-# Total: 84 tests · 0 failed
+# && node scripts/smoke-test.mjs         28 tests
+# && node scripts/test-hybrid-chains.mjs 26 tests
+# && node scripts/test-new-modules.mjs   30 tests
+# && node scripts/test-bug-bounty.mjs    29 tests
+#                                      ─────────
+#                               Total  113 tests · 0 failed
 ```
 
-```
-── smoke-test: Utility imports ──      ✓ ×6
-── smoke-test: Host validator ──       ✓ ×8
-── smoke-test: CLI output shape ──     ✓ ×7
-── smoke-test: Static stage shapes ──  ✓ ×7
-
-── hybrid-chains: Basic behaviour ──   ✓ ×4
-── hybrid-chains: Type detection ──    ✓ ×4
-── hybrid-chains: Structure ──         ✓ ×4
-── hybrid-chains: scoreChain ──        ✓ ×6
-── hybrid-chains: Compliance ──        ✓ ×4
-── hybrid-chains: Summary ──           ✓ ×2
-── hybrid-chains: Integration ──       ✓ ×2
-
-── new-modules: SessionManager ──      ✓ ×8
-── new-modules: RateLimiter ──         ✓ ×3
-── new-modules: TechFingerprinter ──   ✓ ×9
-── new-modules: JWT Analyzer ──        ✓ ×7
-── new-modules: CLI new flags ──       ✓ ×3
-
-── Results: 84 passed, 0 failed ──
-```
+| Suite | Coverage |
+|-------|---------|
+| `smoke-test` | Utility imports · host validator · all 4 CLI output modes · static stages |
+| `test-hybrid-chains` | hybridChains behaviour · chain type detection · scoreChain formula · compliance · summary |
+| `test-new-modules` | SessionManager · RateLimiter · TechFingerprinter · JWT Analyzer · CLI flags |
+| `test-bug-bounty` | ScopeValidator (CIDR · wildcard · excludes) · ToolRegistry · all 6 adapters offline · Metasploit CVE map · Bug Bounty CLI flags |
 
 ---
 
@@ -590,24 +580,37 @@ pkg update && pkg install nodejs
 # 2. Grant storage access
 termux-setup-storage
 
-# 3. Extract
-cp ~/storage/downloads/MANINY-v0.3.0.zip ~/
-cd ~ && unzip MANINY-v0.3.0.zip && cd MANINY
+# 3. Extract the latest release
+cp ~/storage/downloads/MANINY-v0.5.0.zip ~/
+cd ~ && unzip -o MANINY-v0.5.0.zip && cd MANINY
 
-# 4. Install devDeps + build (or skip — dist/ is pre-compiled)
+# 4. Install devDeps + build
 npm install && npm run build
 
 # 5. Test
 npm test
 
-# 6. Scan with session
+# 6. Run
 node dist/cli.js \
   --allow-hosts "target.example.com" \
   --target-urls "https://target.example.com/api/v1/users?id=1" \
-  --cookie "session=YOUR_SESSION_COOKIE" \
-  --bearer-token "YOUR_JWT_TOKEN" \
-  --concurrency 2 --rate-limit 500 \
+  --cookie "session=TOKEN" \
+  --bearer-token "eyJ..." \
+  --check-ssrf --check-takeover \
   --attack-report | tee report.json
+```
+
+### Install Go tools in Termux
+
+```bash
+pkg install golang
+
+go install -v github.com/projectdiscovery/subfinder/v2/cmd/subfinder@latest
+go install    github.com/projectdiscovery/katana/cmd/katana@latest
+go install -v github.com/projectdiscovery/nuclei/v3/cmd/nuclei@latest
+
+# Update nuclei templates
+nuclei -update-templates
 ```
 
 ---
@@ -617,10 +620,11 @@ node dist/cli.js \
 > **MANINY DIGITAL is an authorised-access-only security tool.**
 
 - Run **only** against systems you own or have **explicit written permission** to test.
-- `--allow-hosts` is enforced at runtime — no URL is probed unless its host is on the list.
-- Differential injection sends **non-destructive** payloads (no INSERT/UPDATE/DELETE).
-- Always notify the target system owner before running active probes.
-- Results are for professional security reporting only.
+- Bug Bounty mode **enforces authorization at runtime** — the tool refuses to execute without `authorization.confirmed: true` in the scope file.
+- Differential injection sends **non-destructive** probe payloads only. No `INSERT`, `UPDATE`, or `DELETE` statements.
+- SSRF payloads target metadata endpoints — do not use against production systems where metadata access would cause data exposure.
+- Inform the target system owner before running active probes.
+- Results are for professional security reporting purposes only.
 
 ---
 
@@ -630,9 +634,16 @@ MIT © 2026 MANINY DIGITAL — see [LICENSE](LICENSE).
 
 ---
 
-<p align="center">
-  <sub>
-    Built with TypeScript · Zero runtime deps · Node.js ≥ 20 · Termux-ready<br/>
-    SQL injection · XSS · Path traversal · JWT analysis · CORS · Tech fingerprinting · Hybrid chain correlation
-  </sub>
-</p>
+<div align="center">
+
+**Built in TypeScript · Zero runtime dependencies · Node.js ≥ 20 · Termux-ready**
+
+`SQL injection` · `XSS` · `Path traversal` · `SSRF` · `JWT analysis`  
+`CORS` · `Tech fingerprinting` · `Subdomain takeover` · `Hybrid chain correlation`  
+`subfinder` · `katana` · `nuclei` · `nikto` · `metasploit` · `Burp Suite`
+
+<br/>
+
+[⬆ Back to top](#)
+
+</div>
