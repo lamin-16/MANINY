@@ -237,3 +237,18 @@ gantt
 <img src="https://capsule-render.vercel.app/api?type=waving&color=0:a371f7,50:1f6feb,100:0d1117&height=120&section=footer" width="100%"/>
 
 </div>
+
+## 💻 Compatibility
+
+| Platform | Status | Notes |
+|:---|:---:|:---|
+| Linux (Ubuntu / Debian / Arch) | ✅ | Best performance |
+| Kali Linux | ✅ | Full tooling pre-installed |
+| macOS | ✅ | Works with Homebrew tools |
+| Termux (Android) | ✅ | First-class — hack from phone |
+| WSL2 (Windows) | ✅ | Native Linux path |
+| Windows (native) | ⚠️ | subfinder/nuclei need manual setup |
+
+Minimum: Node.js ≥ 20. Some scanners (subfinder, nuclei) are Go binaries installed separately.
+
+---
