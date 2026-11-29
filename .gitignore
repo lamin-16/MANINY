@@ -6,3 +6,6 @@ dist/
 .env
 .DS_Store
 npm-debug.log*
+.maniny/
+*-report.json
+pipeline-out.json

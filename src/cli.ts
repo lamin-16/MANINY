@@ -1,6 +1,4 @@
 #!/usr/bin/env node
-// MANINY DIGITAL — CLI entry point v0.3.0.
-// Parses argv, validates boundaries, delegates to runner, writes JSON to stdout.
 
 import { parseAllowedHosts } from './utils/host-validator.js';
 import { runBugBounty, createScopeTemplate } from './modes/bug-bounty.js';
@@ -9,35 +7,40 @@ import {
   formatAttackReport, formatTopRank, formatEliteMatrix, formatDefault,
 } from './utils/json-output.js';
 import { runScan } from './runner.js';
+import { runAgentMode } from './modes/agent-mode.js';
 import type { ScanConfig, SessionConfig } from './types.js';
 
-// ---------------------------------------------------------------------------
-// Argument parser (zero deps)
-// ---------------------------------------------------------------------------
-
 interface Args {
-  allowHosts:    string | null;
-  targetUrls:    string | null;
-  topRank:       boolean;
-  attackReport:  boolean;
-  eliteMatrix:   boolean;
-  timeoutMs:     number;
-  cookies:       string[];       // --cookie "name=value"
-  bearerToken:   string | null;  // --bearer-token <token>
-  headers:       string[];       // --header "Name: Value"
-  rateLimitMs:   number;         // --rate-limit <ms>
-  concurrency:   number;         // --concurrency <n>
-  fromHttpxPipe: boolean;
-  checkSsrf:     boolean;         // --check-ssrf
-  checkTakeover:  boolean;
-  bugBounty:      boolean;
-  scopeFile:      string | null;
-  pipelineMode:   string;
-  burpApiUrl:     string | null;
-  burpApiKey:     string | null;
-  listTools:      boolean;
-  initScope:      boolean;         // --check-takeover
-  help:          boolean;
+  allowHosts:          string | null;
+  targetUrls:          string | null;
+  topRank:             boolean;
+  attackReport:        boolean;
+  eliteMatrix:         boolean;
+  timeoutMs:           number;
+  cookies:             string[];
+  bearerToken:         string | null;
+  headers:             string[];
+  rateLimitMs:         number;
+  concurrency:         number;
+  fromHttpxPipe:       boolean;
+  checkSsrf:           boolean;
+  checkTakeover:       boolean;
+  bugBounty:           boolean;
+  scopeFile:           string | null;
+  pipelineMode:        string;
+  burpApiUrl:          string | null;
+  burpApiKey:          string | null;
+  listTools:           boolean;
+  initScope:           boolean;
+  agentMode:           boolean;
+  agentMock:           boolean;
+  agentSession:        string | null;
+  agentResume:         boolean;
+  agentMaxIterations:  number;
+  agentMaxDurationMs:  number;
+  agentMinConfidence:  number;
+  agentAllowReProbing: boolean;
+  help:                boolean;
 }
 
 function parseArgs(argv: string[]): Args {
@@ -50,24 +53,29 @@ function parseArgs(argv: string[]): Args {
     fromHttpxPipe: false, checkSsrf: false, checkTakeover: false,
     bugBounty: false, scopeFile: null, pipelineMode: 'full',
     burpApiUrl: null, burpApiKey: null, listTools: false, initScope: false,
+    agentMode: false, agentMock: false, agentSession: null, agentResume: false, agentMaxIterations: 20, agentMaxDurationMs: 600_000,
+    agentMinConfidence: 0.5, agentAllowReProbing: false,
     help: false,
   };
 
   for (let i = 0; i < args.length; i++) {
     const arg = args[i] ?? '';
 
-    if (arg === '-h' || arg === '--help')              { result.help          = true;  continue; }
-    if (arg === '--attack-report')                      { result.attackReport  = true;  continue; }
-    if (arg === '--top-exploitability-rank')            { result.topRank       = true;  continue; }
-    if (arg === '--elite-matrix')                       { result.eliteMatrix   = true;  continue; }
-    if (arg === '--from-httpx-pipe')                    { result.fromHttpxPipe = true;  continue; }
-    if (arg === '--check-ssrf')                           { result.checkSsrf     = true;  continue; }
-    if (arg === '--check-takeover')                       { result.checkTakeover = true;  continue; }
-    if (arg === '--bug-bounty')                            { result.bugBounty     = true;  continue; }
-    if (arg === '--list-tools')                            { result.listTools     = true;  continue; }
-    if (arg === '--init-scope')                            { result.initScope     = true;  continue; }
+    if (arg === '-h' || arg === '--help')        { result.help          = true; continue; }
+    if (arg === '--attack-report')               { result.attackReport  = true; continue; }
+    if (arg === '--top-exploitability-rank')     { result.topRank       = true; continue; }
+    if (arg === '--elite-matrix')                { result.eliteMatrix   = true; continue; }
+    if (arg === '--from-httpx-pipe')             { result.fromHttpxPipe = true; continue; }
+    if (arg === '--check-ssrf')                  { result.checkSsrf     = true; continue; }
+    if (arg === '--check-takeover')              { result.checkTakeover = true; continue; }
+    if (arg === '--bug-bounty')                  { result.bugBounty     = true; continue; }
+    if (arg === '--list-tools')                  { result.listTools     = true; continue; }
+    if (arg === '--init-scope')                  { result.initScope     = true; continue; }
+    if (arg === '--agent-mode')                  { result.agentMode     = true; continue; }
+    if (arg === '--agent-allow-reprobe')         { result.agentAllowReProbing = true; continue; }
+    if (arg === '--agent-mock')                  { result.agentMock     = true; continue; }
+    if (arg === '--agent-resume')                { result.agentResume   = true; continue; }
 
-    // --key=value and --key value forms
     const eqIdx = arg.indexOf('=');
     const hasEq = arg.startsWith('--') && eqIdx !== -1;
     const key   = hasEq ? arg.slice(2, eqIdx) : arg.slice(2);
@@ -81,19 +89,23 @@ function parseArgs(argv: string[]): Args {
     if (!hasEq && val !== null) i++;
 
     switch (key) {
-      case 'allow-hosts':    result.allowHosts  = val;                    break;
-      case 'target-urls':    result.targetUrls  = val;                    break;
-      case 'timeout':        result.timeoutMs   = clampNum(val, 500, 60_000, 7_000);  break;
-      case 'rate-limit':     result.rateLimitMs = clampNum(val, 0, 10_000, 300);      break;
-      case 'concurrency':    result.concurrency = clampNum(val, 1, 20, 3);            break;
-      case 'cookie':         if (val) result.cookies.push(val);           break;
-      case 'scope-file':     result.scopeFile   = val;                    break;
-      case 'pipeline':       result.pipelineMode = val ?? 'full';          break;
-      case 'burp-api-url':   result.burpApiUrl  = val;                    break;
-      case 'burp-api-key':   result.burpApiKey  = val;                    break;
-      case 'bearer-token':   result.bearerToken = val;                    break;
-      case 'header':         if (val) result.headers.push(val);           break;
-      default:               warn(`Unknown flag: --${key}`);
+      case 'allow-hosts':       result.allowHosts  = val;                              break;
+      case 'target-urls':       result.targetUrls  = val;                              break;
+      case 'timeout':           result.timeoutMs   = clampNum(val, 500, 60_000, 7_000); break;
+      case 'rate-limit':        result.rateLimitMs = clampNum(val, 0, 10_000, 300);     break;
+      case 'concurrency':       result.concurrency = clampNum(val, 1, 20, 3);           break;
+      case 'cookie':            if (val) result.cookies.push(val);                      break;
+      case 'scope-file':        result.scopeFile   = val;                              break;
+      case 'pipeline':          result.pipelineMode = val ?? 'full';                    break;
+      case 'burp-api-url':      result.burpApiUrl  = val;                              break;
+      case 'burp-api-key':      result.burpApiKey  = val;                              break;
+      case 'bearer-token':      result.bearerToken = val;                              break;
+      case 'header':            if (val) result.headers.push(val);                      break;
+      case 'agent-session':         result.agentSession   = val;                                     break;
+      case 'agent-max-iterations':  result.agentMaxIterations = clampNum(val, 1, 200, 20);         break;
+      case 'agent-max-duration':    result.agentMaxDurationMs = clampNum(val, 1, 86_400, 600) * 1000; break;
+      case 'agent-min-confidence':  result.agentMinConfidence = clampFloat(val, 0, 1, 0.5);        break;
+      default:                  warn(`Unknown flag: --${key}`);
     }
   }
 
@@ -106,13 +118,14 @@ function clampNum(raw: string | null, min: number, max: number, def: number): nu
   return isNaN(n) ? def : Math.max(min, Math.min(max, n));
 }
 
-// ---------------------------------------------------------------------------
-// Session builder
-// ---------------------------------------------------------------------------
+function clampFloat(raw: string | null, min: number, max: number, def: number): number {
+  if (!raw) return def;
+  const n = parseFloat(raw);
+  return isNaN(n) ? def : Math.max(min, Math.min(max, n));
+}
 
 function buildSessionConfig(args: Args): SessionConfig {
   const cookies: Record<string, string> = {};
-
   for (const raw of args.cookies) {
     for (const pair of raw.split(';')) {
       const eqIdx = pair.indexOf('=');
@@ -139,27 +152,22 @@ function buildSessionConfig(args: Args): SessionConfig {
   };
 }
 
-// ---------------------------------------------------------------------------
-// Usage
-// ---------------------------------------------------------------------------
-
 function printUsage(): void {
   process.stdout.write([
     '',
-    'MANINY DIGITAL v0.4.0 — Elite Offensive Security CLI',
+    'MANINY DIGITAL v0.5.0 — Elite Offensive Security CLI',
     '',
     'Usage:',
     '  maniny --allow-hosts <hosts> --target-urls <urls> [flags]',
-    '  httpx -l targets.txt -json | maniny --allow-hosts "*.example.com" --from-httpx-pipe --attack-report',
+    '  maniny --agent-mode --allow-hosts "*.example.com" --target-urls example.com',
     '',
     'Required (or --from-httpx-pipe):',
     '  --allow-hosts <hosts>          Comma-separated allow-list of target hostnames.',
-    '                                 Wildcards: *.example.com   Catch-all: *',
-    '  --target-urls <urls>           Comma-separated list of target URLs.',
+    '  --target-urls <urls>           Comma-separated list of target URLs (or bare domains for --agent-mode).',
     '',
-    'Output (choose one; default: summary + findings + chains):',
-    '  --attack-report                Full JSON report (all sections).',
-    '  --top-exploitability-rank      Sorted verified findings by score (max 20).',
+    'Output:',
+    '  --attack-report                Full JSON report.',
+    '  --top-exploitability-rank      Sorted verified findings by score.',
     '  --elite-matrix                 Hybrid exploit chains with reproduction steps.',
     '',
     'Session / Auth:',
@@ -168,47 +176,41 @@ function printUsage(): void {
     '  --header "Name: Value"         Custom request header (repeatable).',
     '',
     'Performance:',
-    '  --concurrency <n>              Parallel URL probes (default: 3, max: 20).',
-    '  --rate-limit <ms>              Per-host delay between requests (default: 300ms).',
-    '  --timeout <ms>                 HTTP request timeout (default: 7000ms).',
+    '  --concurrency <n>              Parallel URL probes (default 3, max 20).',
+    '  --rate-limit <ms>              Per-host delay (default 300ms).',
+    '  --timeout <ms>                 HTTP timeout (default 7000ms).',
     '',
     'Integration:',
-    '  --from-httpx-pipe              Read httpx NDJSON from stdin instead of --target-urls.',
-    '  --check-ssrf                   Enable SSRF detection via parameter injection.',
-    '  --check-takeover               Enable subdomain takeover fingerprint detection.',
+    '  --from-httpx-pipe              Read httpx NDJSON from stdin.',
+    '  --check-ssrf                   Enable SSRF detection.',
+    '  --check-takeover               Enable subdomain takeover fingerprinting.',
     '',
-    'Bug Bounty Mode (requires scope file with authorization.confirmed: true):',
+    'Bug Bounty Mode:',
     '  --bug-bounty                   Activate full multi-tool pipeline.',
-    '  --scope-file <path>            Path to your JSON scope file.',
-    '  --pipeline <mode>              full|light|discovery-only|scan-only (default: full).',
-    '  --burp-api-url <url>           Burp Suite Enterprise/Pro REST API URL.',
+    '  --scope-file <path>            Path to JSON scope file.',
+    '  --pipeline <mode>              full|light|discovery-only|scan-only.',
+    '  --burp-api-url <url>           Burp REST API URL.',
     '  --burp-api-key <key>           Burp REST API key.',
-    '  --list-tools                   Show detected tool versions and exit.',
-    '  --init-scope                   Print a scope file template and exit.',
+    '  --list-tools                   Show detected tool versions.',
+    '  --init-scope                   Print scope template.',
+    '',
+    'Agent Mode (LLM-driven autonomous planning):',
+    '  --agent-mode                   Activate the agentic orchestrator.',
+    '  --agent-max-iterations <n>     Max planning cycles (default 20).',
+    '  --agent-max-duration <sec>     Total wall-clock budget in seconds (default 600).',
+    '  --agent-min-confidence <f>     Min confidence to accept an action (default 0.5).',
+    '  --agent-allow-reprobe          Allow re-probing hosts already tested.',
+    '',
+    '  LLM credentials via environment:',
+    '    MANINY_LLM_PROVIDER=openai|deepseek|ollama|openrouter|custom',
+    '    MANINY_LLM_BASE_URL=<url>',
+    '    MANINY_LLM_API_KEY=<key>',
+    '    MANINY_LLM_MODEL=<model>',
     '',
     '  -h, --help                     Print this help.',
     '',
-    'Examples:',
-    '  maniny --allow-hosts api.example.com \\',
-    '         --target-urls "https://api.example.com/v1/users?id=1" \\',
-    '         --attack-report',
-    '',
-    '  maniny --allow-hosts "*.example.com" \\',
-    '         --target-urls "https://admin.example.com/login" \\',
-    '         --cookie "session=abc123" --bearer-token "eyJ..." \\',
-    '         --elite-matrix',
-    '',
-    '  httpx -l targets.txt -json | \\',
-    '  maniny --allow-hosts "*.example.com" --from-httpx-pipe --attack-report',
-    '',
-    'RESPONSIBLE USE: Run only against systems you own or have explicit written permission to test.',
-    '',
   ].join('\n'));
 }
-
-// ---------------------------------------------------------------------------
-// Main
-// ---------------------------------------------------------------------------
 
 async function main(): Promise<void> {
   const args = parseArgs(process.argv);
@@ -227,7 +229,7 @@ async function main(): Promise<void> {
   }
 
   const targetUrls = args.fromHttpxPipe
-    ? []  // runner reads from stdin
+    ? []
     : (args.targetUrls ?? '').split(',').map(u => u.trim()).filter(Boolean);
 
   if (!args.fromHttpxPipe && targetUrls.length === 0) {
@@ -235,25 +237,50 @@ async function main(): Promise<void> {
     process.exit(1);
   }
 
-  const config: ScanConfig = {
-    allowedHosts,
-    targetUrls,
-    timeoutMs:     args.timeoutMs,
-    topRank:       args.topRank,
-    attackReport:  args.attackReport,
-    eliteMatrix:   args.eliteMatrix,
-    session:       buildSessionConfig(args),
-    rateLimitMs:   args.rateLimitMs,
-    concurrency:   args.concurrency,
-    fromHttpxPipe:  args.fromHttpxPipe,
-    checkSsrf:      args.checkSsrf,
-    checkTakeover:  args.checkTakeover,
-  };
-
   if (args.initScope) {
     createScopeTemplate();
     return;
   }
+
+  if (args.agentMode) {
+    const seedTargets = targetUrls.length > 0
+      ? targetUrls
+      : allowedHosts.map(h => h.replace(/^\*\./, ''));
+    const rateLimitRps = args.rateLimitMs > 0 ? 1000 / args.rateLimitMs : 0;
+    await runAgentMode({
+      seedTargets,
+      scope: {
+        includes: allowedHosts,
+        excludes: [],
+        rateLimitRps,
+      },
+      cfg: {
+        maxIterations:  args.agentMaxIterations,
+        maxDurationMs:  args.agentMaxDurationMs,
+        minConfidence:  args.agentMinConfidence,
+        allowReProbing: args.agentAllowReProbing,
+        useMock:        args.agentMock,
+      },
+      ...(args.agentSession ? { session: args.agentSession } : {}),
+      ...(args.agentResume ? { resume: true } : {}),
+    });
+    return;
+  }
+
+  const config: ScanConfig = {
+    allowedHosts,
+    targetUrls,
+    timeoutMs:      args.timeoutMs,
+    topRank:        args.topRank,
+    attackReport:   args.attackReport,
+    eliteMatrix:    args.eliteMatrix,
+    session:        buildSessionConfig(args),
+    rateLimitMs:    args.rateLimitMs,
+    concurrency:    args.concurrency,
+    fromHttpxPipe:  args.fromHttpxPipe,
+    checkSsrf:      args.checkSsrf,
+    checkTakeover:  args.checkTakeover,
+  };
 
   if (args.bugBounty) {
     if (!args.scopeFile) {
