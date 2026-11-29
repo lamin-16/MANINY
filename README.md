@@ -2,7 +2,9 @@
 
 <img src="https://capsule-render.vercel.app/api?type=waving&color=0:0d1117,50:1f6feb,100:a371f7&height=220&section=header&text=MANINY&fontSize=90&fontColor=ffffff&animation=fadeIn&fontAlignY=35&desc=Elite%20Offensive%20Security%20CLI" width="100%"/>
 
-<h1>🐺 MANINY DIGITAL</h1>
+<img src="assets/wolf.svg" width="180" alt="MANINY Wolf"/>
+
+<h1>MANINY DIGITAL</h1>
 
 ### ⚜️ Elite Offensive Security · Bug Bounty Pipeline · AI Agent
 
@@ -250,5 +252,15 @@ gantt
 | Windows (native) | ⚠️ | subfinder/nuclei need manual setup |
 
 Minimum: Node.js ≥ 20. Some scanners (subfinder, nuclei) are Go binaries installed separately.
+
+---
+
+<div align="center">
+
+🔊 <a href="assets/wolf-howl.mp3"><b>Click to hear the wolf howl</b></a>
+
+<sub><i>GitHub blocks autoplay — click to play manually. Add your own <code>assets/wolf-howl.mp3</code> to enable.</i></sub>
+
+</div>
 
 ---
