@@ -1,9 +1,27 @@
-
-<div align="center">
-  <img src="assets/wolf.png"
-       alt="MANINY Realistic Wolf"
-       width="100%"/>
-  <h1>MANINY</h1>
-  <p>GitHub | lamin-16</p>
-  <p>Code • Build • Innovate • Repeat</p>
-</div>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+<defs>
+<linearGradient id="fur" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a5568"/><stop offset="1" stop-color="#1a202c"/></linearGradient>
+<linearGradient id="furLight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a0aec0"/><stop offset="1" stop-color="#4a5568"/></linearGradient>
+<radialGradient id="halo" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#a371f7" stop-opacity="0.28"/><stop offset="1" stop-color="#a371f7" stop-opacity="0"/></radialGradient>
+</defs>
+<circle cx="200" cy="200" r="195" fill="url(#halo)"/>
+<path d="M 85 175 L 110 40 L 175 145 Z" fill="url(#fur)"/>
+<path d="M 315 175 L 290 40 L 225 145 Z" fill="url(#fur)"/>
+<path d="M 108 155 L 122 85 L 165 145 Z" fill="#7f1d1d" opacity="0.55"/>
+<path d="M 292 155 L 278 85 L 235 145 Z" fill="#7f1d1d" opacity="0.55"/>
+<path d="M 200 70 L 130 120 L 115 210 L 130 285 L 200 375 L 270 285 L 285 210 L 270 120 Z" fill="url(#fur)"/>
+<path d="M 200 95 L 160 145 L 165 205 L 200 215 L 235 205 L 240 145 Z" fill="url(#furLight)" opacity="0.4"/>
+<ellipse cx="150" cy="200" rx="42" ry="20" fill="#fbbf24" opacity="0.15"><animate attributeName="opacity" values="0.05;0.5;0.05;0.5;0.05;0.5" dur="2.4s" repeatCount="indefinite" calcMode="discrete"/></ellipse>
+<ellipse cx="250" cy="200" rx="42" ry="20" fill="#fbbf24" opacity="0.15"><animate attributeName="opacity" values="0.05;0.5;0.05;0.5;0.05;0.5" dur="2.4s" repeatCount="indefinite" calcMode="discrete"/></ellipse>
+<path d="M 118 198 L 182 190 L 188 212 L 122 218 Z" fill="#451a03"/>
+<path d="M 118 198 L 182 190 L 188 212 L 122 218 Z" fill="#fbbf24"><animate attributeName="opacity" values="0;1;0;1;0;1" dur="2.4s" repeatCount="indefinite" calcMode="discrete"/></path>
+<path d="M 148 196 L 158 195 L 160 212 L 150 213 Z" fill="#0d1117"/>
+<path d="M 282 198 L 218 190 L 212 212 L 278 218 Z" fill="#451a03"/>
+<path d="M 282 198 L 218 190 L 212 212 L 278 218 Z" fill="#fbbf24"><animate attributeName="opacity" values="0;1;0;1;0;1" dur="2.4s" repeatCount="indefinite" calcMode="discrete"/></path>
+<path d="M 252 196 L 242 195 L 240 212 L 250 213 Z" fill="#0d1117"/>
+<path d="M 200 235 L 170 275 L 165 320 L 200 350 L 235 320 L 230 275 Z" fill="url(#furLight)" opacity="0.7"/>
+<ellipse cx="200" cy="322" rx="14" ry="9" fill="#0d1117"/>
+<path d="M 200 331 L 200 352 M 200 345 Q 185 358 172 350 M 200 345 Q 215 358 228 350" stroke="#0d1117" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+<path d="M 168 348 L 174 372 L 180 348 Z" fill="#f7fafc"/>
+<path d="M 220 348 L 226 372 L 232 348 Z" fill="#f7fafc"/>
+</svg>
