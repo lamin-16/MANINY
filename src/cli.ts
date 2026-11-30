@@ -9,6 +9,8 @@ import {
 import { runScan } from './runner.js';
 import { runAgentMode } from './modes/agent-mode.js';
 import { parseOpenApiSpec } from './core/openapi-parser.js';
+import { startDashboard } from './dashboard/server.js';
+import { enrichFindingsWithPoC } from './core/poc-generator.js';
 import { registerBuiltIns, loadUserPlugins } from './plugins/loader.js';
 import { builtInPlugins } from './plugins/built-in/index.js';
 import { registry } from './plugins/registry.js';
@@ -46,6 +48,7 @@ interface Args {
   agentAllowReProbing: boolean;
   listPlugins:         boolean;
   openapiSpec:         string | null;
+  dashboard:           boolean;
   help:                boolean;
 }
 
@@ -61,6 +64,7 @@ function parseArgs(argv: string[]): Args {
     burpApiUrl: null, burpApiKey: null, listTools: false, initScope: false,
     listPlugins: false,
     openapiSpec: null,
+    dashboard: false,
     agentMode: false, agentMock: false, agentSession: null, agentResume: false, agentMaxIterations: 20, agentMaxDurationMs: 600_000,
     agentMinConfidence: 0.5, agentAllowReProbing: false,
     help: false,
@@ -71,6 +75,7 @@ function parseArgs(argv: string[]): Args {
 
     if (arg === '-h' || arg === '--help')        { result.help          = true; continue; }
     if (arg === '--list-plugins')                { result.listPlugins   = true; continue; }
+    if (arg === '--dashboard')                   { result.dashboard     = true; continue; }
     if (arg === '--attack-report')               { result.attackReport  = true; continue; }
     if (arg === '--top-exploitability-rank')     { result.topRank       = true; continue; }
     if (arg === '--elite-matrix')                { result.eliteMatrix   = true; continue; }
@@ -347,6 +352,12 @@ async function main(): Promise<void> {
   }
 
   const report = await runScan(config);
+
+  if (args.dashboard) {
+    enrichFindingsWithPoC(report.findings);
+    startDashboard(report);
+    return; // Keeps the process alive
+  }
 
   if (args.attackReport)  { printJson(formatAttackReport(report)); return; }
   if (args.topRank)       { printJson(formatTopRank(report.findings)); return; }
