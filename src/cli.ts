@@ -8,6 +8,7 @@ import {
 } from './utils/json-output.js';
 import { runScan } from './runner.js';
 import { runAgentMode } from './modes/agent-mode.js';
+import { parseOpenApiSpec } from './core/openapi-parser.js';
 import { registerBuiltIns, loadUserPlugins } from './plugins/loader.js';
 import { builtInPlugins } from './plugins/built-in/index.js';
 import { registry } from './plugins/registry.js';
@@ -44,6 +45,7 @@ interface Args {
   agentMinConfidence:  number;
   agentAllowReProbing: boolean;
   listPlugins:         boolean;
+  openapiSpec:         string | null;
   help:                boolean;
 }
 
@@ -58,6 +60,7 @@ function parseArgs(argv: string[]): Args {
     bugBounty: false, scopeFile: null, pipelineMode: 'full',
     burpApiUrl: null, burpApiKey: null, listTools: false, initScope: false,
     listPlugins: false,
+    openapiSpec: null,
     agentMode: false, agentMock: false, agentSession: null, agentResume: false, agentMaxIterations: 20, agentMaxDurationMs: 600_000,
     agentMinConfidence: 0.5, agentAllowReProbing: false,
     help: false,
@@ -96,6 +99,7 @@ function parseArgs(argv: string[]): Args {
 
     switch (key) {
       case 'allow-hosts':       result.allowHosts  = val;                              break;
+      case 'openapi':           result.openapiSpec = val;                              break;
       case 'target-urls':       result.targetUrls  = val;                              break;
       case 'timeout':           result.timeoutMs   = clampNum(val, 500, 60_000, 7_000); break;
       case 'rate-limit':        result.rateLimitMs = clampNum(val, 0, 10_000, 300);     break;
@@ -242,9 +246,33 @@ async function main(): Promise<void> {
     process.exit(1);
   }
 
-  const targetUrls = args.fromHttpxPipe
+  let targetUrls = args.fromHttpxPipe
     ? []
     : (args.targetUrls ?? '').split(',').map(u => u.trim()).filter(Boolean);
+
+  if (args.openapiSpec) {
+    try {
+      process.stderr.write(`[openapi] Loading spec: ${args.openapiSpec}\n`);
+      const endpoints = await parseOpenApiSpec(args.openapiSpec);
+      
+      const baseTarget = targetUrls.find(u => u.startsWith('http')) || 
+                         (allowedHosts[0] ? `https://${allowedHosts[0].replace(/^\*\./, '')}` : '');
+
+      const extractedUrls = endpoints.map(e => {
+        if (e.url.startsWith('http')) return e.url;
+        if (baseTarget) {
+          try { return new URL(e.url, baseTarget).href; } catch { return e.url; }
+        }
+        return e.url;
+      });
+      
+      targetUrls = [...new Set([...targetUrls, ...extractedUrls])];
+      process.stderr.write(`[openapi] Extracted and resolved ${extractedUrls.length} endpoints.\n`);
+    } catch (err) {
+      errorOut(`OpenAPI Error: ${(err as Error).message}`);
+      process.exit(1);
+    }
+  }
 
   if (!args.fromHttpxPipe && targetUrls.length === 0) {
     errorOut('--target-urls is required (or use --from-httpx-pipe). Use --help for usage.');
