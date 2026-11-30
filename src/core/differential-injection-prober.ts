@@ -6,6 +6,8 @@ import { fetchUrl } from '../utils/http-client.js';
 import { buildFinding, getQueryParamNames } from '../stages/stage-utils.js';
 import type { DifferentialResult, Finding } from '../types.js';
 import type { SessionManager } from './session-manager.js';
+import { registry } from '../plugins/registry.js';
+import type { PluginContext } from '../plugins/types.js';
 
 export interface DifferentialOptions {
   timeoutMs?:  number;
@@ -124,22 +126,64 @@ function emptyResult(urlStr: string): DifferentialResult {
 // Detection methods — each returns null if not confirmed, Finding if confirmed
 // ---------------------------------------------------------------------------
 
+
+// ---------------------------------------------------------------------------
+// WAF Evasion Helper
+// ---------------------------------------------------------------------------
+
+async function fetchWithEvasion(
+  urlStr: string,
+  param: string,
+  payload: string,
+  session: SessionManager,
+  host: string,
+  timeoutMs: number,
+  wafPresent: boolean,
+): Promise<{ payloadUsed: string; resp: Awaited<ReturnType<typeof fetchUrl>> } | null> {
+  const ctx: PluginContext = {
+    host,
+    waf: 'unknown',
+    cookies: {},
+    customHeaders: {},
+  };
+
+  const payloadsToTry = [payload];
+  if (wafPresent && registry.count() > 0) {
+    const mutations = registry.applyMutatePayload(payload, ctx);
+    payloadsToTry.push(...mutations);
+  }
+
+  for (const p of payloadsToTry) {
+    const probeUrl = injectParam(urlStr, param, p);
+    const resp = await fetchUrl(probeUrl, {
+      method: 'GET',
+      headers: session.buildHeaders(),
+      timeoutMs,
+    });
+    
+    if (resp.status === 403 || resp.status === 429) {
+      continue; // WAF blocked this variant, try next
+    }
+    
+    if (!resp.error && resp.status !== 0) {
+      return { payloadUsed: p, resp };
+    }
+  }
+  return null;
+}
+
 /** Method 1: Error-based SQL injection — fastest, highest confidence. */
 async function detectErrorSql(
   urlStr: string, param: string,
   host: string, path: string,
-  opts: Required<Pick<DifferentialOptions, 'timeoutMs' | 'session'>>
+  opts: Required<Pick<DifferentialOptions, 'timeoutMs' | 'session'>> & { wafPresent?: boolean }
 ): Promise<Finding | null> {
   const payloads = ["'", "''", `' OR ''='`, `') OR ('1'='1`];
 
   for (const payload of payloads) {
-    const probeUrl = injectParam(urlStr, param, payload);
-    const resp = await fetchUrl(probeUrl, {
-      method: 'GET',
-      headers: opts.session.buildHeaders(),
-      timeoutMs: opts.timeoutMs,
-    });
-    if (resp.error || resp.status === 0) continue;
+    const result = await fetchWithEvasion(urlStr, param, payload, opts.session, host, opts.timeoutMs, !!opts.wafPresent);
+    if (!result) continue;
+    const { payloadUsed, resp } = result;
 
     if (containsSqlError(resp.body)) {
       return buildFinding({
@@ -152,7 +196,7 @@ async function detectErrorSql(
           `error message in the response body, confirming server-side SQL injection. ` +
           `The database engine's error was directly returned to the client.`,
         evidence:
-          `Payload: ${payload} → SQL error string detected in response body. ` +
+          `Payload: ${payloadUsed} → SQL error string detected in response body. ` +
           `Status: ${resp.status}`,
         exploitability: 95,
         reproductionSteps: [
