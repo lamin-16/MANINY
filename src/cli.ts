@@ -8,6 +8,9 @@ import {
 } from './utils/json-output.js';
 import { runScan } from './runner.js';
 import { runAgentMode } from './modes/agent-mode.js';
+import { registerBuiltIns, loadUserPlugins } from './plugins/loader.js';
+import { builtInPlugins } from './plugins/built-in/index.js';
+import { registry } from './plugins/registry.js';
 import type { ScanConfig, SessionConfig } from './types.js';
 
 interface Args {
@@ -40,6 +43,7 @@ interface Args {
   agentMaxDurationMs:  number;
   agentMinConfidence:  number;
   agentAllowReProbing: boolean;
+  listPlugins:         boolean;
   help:                boolean;
 }
 
@@ -53,6 +57,7 @@ function parseArgs(argv: string[]): Args {
     fromHttpxPipe: false, checkSsrf: false, checkTakeover: false,
     bugBounty: false, scopeFile: null, pipelineMode: 'full',
     burpApiUrl: null, burpApiKey: null, listTools: false, initScope: false,
+    listPlugins: false,
     agentMode: false, agentMock: false, agentSession: null, agentResume: false, agentMaxIterations: 20, agentMaxDurationMs: 600_000,
     agentMinConfidence: 0.5, agentAllowReProbing: false,
     help: false,
@@ -62,6 +67,7 @@ function parseArgs(argv: string[]): Args {
     const arg = args[i] ?? '';
 
     if (arg === '-h' || arg === '--help')        { result.help          = true; continue; }
+    if (arg === '--list-plugins')                { result.listPlugins   = true; continue; }
     if (arg === '--attack-report')               { result.attackReport  = true; continue; }
     if (arg === '--top-exploitability-rank')     { result.topRank       = true; continue; }
     if (arg === '--elite-matrix')                { result.eliteMatrix   = true; continue; }
@@ -213,7 +219,15 @@ function printUsage(): void {
 }
 
 async function main(): Promise<void> {
+  registerBuiltIns(builtInPlugins());
+  await loadUserPlugins();
+
   const args = parseArgs(process.argv);
+
+  if (args.listPlugins) {
+    printJson({ plugins: registry.list(), active: registry.count() });
+    return;
+  }
 
   if (args.help) { printUsage(); process.exit(0); }
 
