@@ -2,7 +2,7 @@
 
 <img src="https://capsule-render.vercel.app/api?type=waving&color=0:0d1117,50:1f6feb,100:a371f7&height=220&section=header&text=MANINY&fontSize=90&fontColor=ffffff&animation=fadeIn&fontAlignY=35&desc=Elite%20Offensive%20Security%20CLI" width="100%"/>
 
-<img src="assets/wolf.svg" width="180" alt="MANINY Wolf"/>
+<img src="assets/hacker.svg" width="180" alt="MANINY Wolf"/>
 
 <h1>MANINY DIGITAL</h1>
 
@@ -26,6 +26,25 @@
 <div align="center">
 
 <img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=700&size=22&pause=1000&color=A371F7&center=true&vCenter=true&width=800&lines=Discover+%E2%86%92+Crawl+%E2%86%92+Scan+%E2%86%92+Probe+%E2%86%92+Correlate;SQL+%C2%B7+XSS+%C2%B7+SSRF+%C2%B7+JWT+%C2%B7+CORS+%C2%B7+Takeover;LLM-Driven+Autonomous+Agent;Termux-Native" />
+
+</div>
+
+---
+
+
+---
+
+<div align="center">
+
+## 🚀 What's New in v0.6.0 (The AI & API Update)
+
+| Feature | Description |
+|:---|:---|
+| **Plugin System** | Extensible architecture with hooks for payload mutation, request injection, and custom finding analysis. |
+| **WAF Evasion** | Dynamic payload obfuscation based on detected WAF (Cloudflare, ModSecurity, Sucuri). |
+| **OpenAPI Fuzzing** | Auto-import Swagger/OpenAPI JSON specs and scan every API endpoint automatically. |
+| **Web Dashboard** | Zero-dependency, dark-mode local dashboard. Visualizes attack surface and displays generated Safe PoCs. |
+| **Safe PoC Generator** | Automatically generates harmless cURL commands to prove SQLi, XSS, and CORS without data exfiltration. |
 
 </div>
 

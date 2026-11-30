@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#161b22"/>
+      <stop offset="100%" stop-color="#0d1117"/>
+    </radialGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="4" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  
+  <rect width="400" height="400" rx="20" fill="url(#bg)"/>
+  
+  <!-- Mantle / Cloak -->
+  <path d="M 60 400 C 100 240 140 180 200 180 C 260 180 300 240 340 400 Z" fill="#1f2937"/>
+  
+  <!-- Collar -->
+  <path d="M 130 180 L 200 230 L 270 180 L 240 150 L 160 150 Z" fill="#111827"/>
+  
+  <!-- Hat Brim -->
+  <ellipse cx="200" cy="140" rx="85" ry="15" fill="#000"/>
+  
+  <!-- Hat Top -->
+  <path d="M 135 140 Q 200 40 265 140 Z" fill="#050505"/>
+  
+  <!-- Face Shadow -->
+  <path d="M 150 150 L 250 150 L 235 190 L 165 190 Z" fill="#000"/>
+  
+  <!-- Glowing Eyes -->
+  <polygon points="170,165 190,165 185,175 175,175" fill="#a371f7" filter="url(#glow)">
+    <animate attributeName="opacity" values="1;0.4;1" dur="3s" repeatCount="indefinite"/>
+  </polygon>
+  <polygon points="210,165 230,165 225,175 215,175" fill="#a371f7" filter="url(#glow)">
+    <animate attributeName="opacity" values="1;0.4;1" dur="3s" repeatCount="indefinite"/>
+  </polygon>
+
+  <!-- Lightning Bolt -->
+  <path d="M 290 40 L 330 40 L 305 130 L 360 130 L 250 310 L 285 180 L 240 180 Z" fill="#00f0ff" filter="url(#glow)">
+    <animate attributeName="opacity" values="0.2;1;0.8;1;0.2" dur="1.5s" repeatCount="indefinite" calcMode="discrete"/>
+  </animate>
+  </path>
+</svg>
