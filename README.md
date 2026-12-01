@@ -269,7 +269,7 @@ Minimum: Node.js ≥ 20. Some scanners (subfinder, nuclei) are Go binaries insta
 ## 🕸️ Interactive Attack Graph
 
 <div align="center">
-  <img src="assets/dashboard.png" alt="MANINY Dashboard" width="80%"/>
+  <img src="assets/attack-map.svg" alt="MANINY Attack Map" width="100%"/>
   <br/>
   <i>Visualize attack chains, correlated findings, and Safe PoCs in the zero-dependency Web Dashboard.</i>
 </div>
