@@ -7,10 +7,12 @@ import {
   formatAttackReport, formatTopRank, formatEliteMatrix, formatDefault,
 } from './utils/json-output.js';
 import { runScan } from './runner.js';
+import { SessionManager } from './core/session-manager.js';
 import { runAgentMode } from './modes/agent-mode.js';
 import { parseOpenApiSpec } from './core/openapi-parser.js';
 import { startDashboard } from './dashboard/server.js';
 import { enrichFindingsWithPoC } from './core/poc-generator.js';
+import { runIdorProber } from './core/idor-prober.js';
 import { registerBuiltIns, loadUserPlugins } from './plugins/loader.js';
 import { builtInPlugins } from './plugins/built-in/index.js';
 import { registry } from './plugins/registry.js';
@@ -31,6 +33,8 @@ interface Args {
   fromHttpxPipe:       boolean;
   checkSsrf:           boolean;
   checkTakeover:       boolean;
+  checkIdor:           boolean;
+  adminCookie:         string | null;
   bugBounty:           boolean;
   scopeFile:           string | null;
   pipelineMode:        string;
@@ -59,7 +63,7 @@ function parseArgs(argv: string[]): Args {
     topRank: false, attackReport: false, eliteMatrix: false,
     timeoutMs: 7_000, cookies: [], bearerToken: null, headers: [],
     rateLimitMs: 300, concurrency: 3,
-    fromHttpxPipe: false, checkSsrf: false, checkTakeover: false,
+    fromHttpxPipe: false, checkSsrf: false, checkTakeover: false, checkIdor: false, adminCookie: null,
     bugBounty: false, scopeFile: null, pipelineMode: 'full',
     burpApiUrl: null, burpApiKey: null, listTools: false, initScope: false,
     listPlugins: false,
@@ -82,6 +86,7 @@ function parseArgs(argv: string[]): Args {
     if (arg === '--from-httpx-pipe')             { result.fromHttpxPipe = true; continue; }
     if (arg === '--check-ssrf')                  { result.checkSsrf     = true; continue; }
     if (arg === '--check-takeover')              { result.checkTakeover = true; continue; }
+    if (arg === '--check-idor')                  { result.checkIdor     = true; continue; }
     if (arg === '--bug-bounty')                  { result.bugBounty     = true; continue; }
     if (arg === '--list-tools')                  { result.listTools     = true; continue; }
     if (arg === '--init-scope')                  { result.initScope     = true; continue; }
@@ -110,6 +115,7 @@ function parseArgs(argv: string[]): Args {
       case 'rate-limit':        result.rateLimitMs = clampNum(val, 0, 10_000, 300);     break;
       case 'concurrency':       result.concurrency = clampNum(val, 1, 20, 3);           break;
       case 'cookie':            if (val) result.cookies.push(val);                      break;
+      case 'admin-cookie':      result.adminCookie = val;                               break;
       case 'scope-file':        result.scopeFile   = val;                              break;
       case 'pipeline':          result.pipelineMode = val ?? 'full';                    break;
       case 'burp-api-url':      result.burpApiUrl  = val;                              break;
@@ -352,6 +358,40 @@ async function main(): Promise<void> {
   }
 
   const report = await runScan(config);
+
+  if (args.checkIdor) {
+    if (!args.adminCookie || args.cookies.length === 0) {
+      errorOut('--check-idor requires both --cookie (user) and --admin-cookie (admin).');
+      process.exit(1);
+    }
+    process.stderr.write('[idor] Running Dual-Session IDOR Hunter...\n');
+    
+    const adminCookies: Record<string, string> = {};
+    for (const pair of args.adminCookie.split(';')) {
+      const eqIdx = pair.indexOf('=');
+      if (eqIdx !== -1) {
+        const name = pair.slice(0, eqIdx).trim();
+        const value = pair.slice(eqIdx + 1).trim();
+        if (name) adminCookies[name] = value;
+      }
+    }
+    const adminSession = new SessionManager({ cookies: adminCookies, customHeaders: {} });
+    
+    const userSession = new SessionManager(buildSessionConfig(args));
+
+    const idorFindings = await runIdorProber({
+      urls: targetUrls,
+      adminSession,
+      userSession,
+      timeoutMs: args.timeoutMs,
+    });
+
+    report.findings.push(...idorFindings);
+    report.summary.total += idorFindings.length;
+    report.summary.critical += idorFindings.filter(f => f.severity === 'critical').length;
+    
+    process.stderr.write(`[idor] Found ${idorFindings.length} IDOR vulnerabilities.\n`);
+  }
 
   if (args.dashboard) {
     enrichFindingsWithPoC(report.findings);
