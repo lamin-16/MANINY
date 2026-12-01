@@ -218,7 +218,7 @@ mindmap
 <div align="center">
 
 <img src="https://github-readme-stats.vercel.app/api?username=lamin-16&show_icons=true&theme=tokyonight&hide_border=true&bg_color=0d1117&title_color=a371f7&icon_color=1f6feb" height="165"/>
-<img src="https://github-readme-streak-stats.herokuapp.com/?user=lamin-16&theme=tokyonight&hide_border=true&background=0d1117&stroke=a371f7&ring=1f6feb&fire=ef4444" height="165"/>
+<img src="https://streak-stats.demolab.com/?user=lamin-16&theme=tokyonight&hide_border=true&background=0d1117&stroke=a371f7&ring=1f6feb&fire=ef4444" height="165"/>
 
 <br/>
 
@@ -274,20 +274,12 @@ Minimum: Node.js ≥ 20. Some scanners (subfinder, nuclei) are Go binaries insta
 
 ---
 
-<div align="center">
 
-🔊 <a href="assets/wolf-howl.mp3"><b>Click to hear the wolf howl</b></a>
-
-<sub><i>GitHub blocks autoplay — click to play manually. Add your own <code>assets/wolf-howl.mp3</code> to enable.</i></sub>
-
-</div>
-
----
 
 ## 🕸️ Interactive Attack Graph
 
 <div align="center">
-  <img src="https://raw.githubusercontent.com/lamin-16/MANINY/main/assets/dashboard.png" alt="MANINY Dashboard" width="80%"/>
+  <img src="assets/dashboard.png" alt="MANINY Dashboard" width="80%"/>
   <br/>
   <i>Visualize attack chains, correlated findings, and Safe PoCs in the zero-dependency Web Dashboard.</i>
 </div>
