@@ -249,16 +249,6 @@ gantt
 ```
 
 ---
-<div align="center">
-
-### 💜 Built with passion · Secured by design
-
-**MIT © 2026 MANINY DIGITAL**
-
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:a371f7,50:1f6feb,100:0d1117&height=120&section=footer" width="100%"/>
-
-</div>
-
 ## 💻 Compatibility
 
 | Platform | Status | Notes |
@@ -285,3 +275,14 @@ Minimum: Node.js ≥ 20. Some scanners (subfinder, nuclei) are Go binaries insta
 </div>
 
 ---
+
+
+<div align="center">
+
+### 💜 Built with passion · Secured by design
+
+**MIT © 2026 MANINY DIGITAL**
+
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:a371f7,50:1f6feb,100:0d1117&height=120&section=footer" width="100%"/>
+
+</div>
