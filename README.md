@@ -50,6 +50,30 @@
 
 ---
 
+
+---
+
+<div align="center">
+
+## 🏆 v0.8.0 — The Elite Engine
+
+| Engine | What It Does |
+|:---|:---|
+| **Behavioral Differential** | Learns baseline from 7 samples, detects anomalies via z-scores |
+| **Attack State Machine** | Builds multi-step paths via capability graph (BFS + derivations) |
+| **HTTP Request Smuggling** | Raw TCP probing for CL.TE / TE.CL / TE.TE differentials |
+| **Kill-Chain Synthesizer** | Auto-generates deployable HTML/bash PoCs per finding combo |
+| **Dual-Session IDOR** | Compares User vs Admin responses for privilege escalation |
+| **Safe PoC Generator** | Zero-impact cURL proof commands (no data exfiltration) |
+| **Interactive Attack Graph** | SVG visualization with hybridChain edges |
+| **WAF Evasion** | Plugin-based payload mutations for 5 WAF families |
+| **OpenAPI Fuzzer** | Parses Swagger/OpenAPI 2/3, scans every endpoint |
+| **Plugin System** | User plugins from ~/.maniny/plugins/*.js |
+
+</div>
+
+---
+
 ## 🎯 Why MANINY
 
 | Capability | Traditional | MANINY |
