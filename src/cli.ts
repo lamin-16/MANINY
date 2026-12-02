@@ -14,6 +14,7 @@ import { startDashboard } from './dashboard/server.js';
 import { enrichFindingsWithPoC } from './core/poc-generator.js';
 import { synthesizeKillChains } from './core/kill-chain.js';
 import { planAttackPaths } from './core/attack-state-machine.js';
+import { runSmugglingScan } from './core/smuggling-detector.js';
 import { runIdorProber } from './core/idor-prober.js';
 import { registerBuiltIns, loadUserPlugins } from './plugins/loader.js';
 import { builtInPlugins } from './plugins/built-in/index.js';
@@ -36,6 +37,7 @@ interface Args {
   checkSsrf:           boolean;
   checkTakeover:       boolean;
   checkIdor:           boolean;
+  checkSmuggling:      boolean;
   adminCookie:         string | null;
   bugBounty:           boolean;
   scopeFile:           string | null;
@@ -65,7 +67,7 @@ function parseArgs(argv: string[]): Args {
     topRank: false, attackReport: false, eliteMatrix: false,
     timeoutMs: 7_000, cookies: [], bearerToken: null, headers: [],
     rateLimitMs: 300, concurrency: 3,
-    fromHttpxPipe: false, checkSsrf: false, checkTakeover: false, checkIdor: false, adminCookie: null,
+    fromHttpxPipe: false, checkSsrf: false, checkTakeover: false, checkIdor: false, checkSmuggling: false, adminCookie: null,
     bugBounty: false, scopeFile: null, pipelineMode: 'full',
     burpApiUrl: null, burpApiKey: null, listTools: false, initScope: false,
     listPlugins: false,
@@ -89,6 +91,7 @@ function parseArgs(argv: string[]): Args {
     if (arg === '--check-ssrf')                  { result.checkSsrf     = true; continue; }
     if (arg === '--check-takeover')              { result.checkTakeover = true; continue; }
     if (arg === '--check-idor')                  { result.checkIdor     = true; continue; }
+    if (arg === '--check-smuggling')             { result.checkSmuggling = true; continue; }
     if (arg === '--bug-bounty')                  { result.bugBounty     = true; continue; }
     if (arg === '--list-tools')                  { result.listTools     = true; continue; }
     if (arg === '--init-scope')                  { result.initScope     = true; continue; }
@@ -393,6 +396,15 @@ async function main(): Promise<void> {
     report.summary.critical += idorFindings.filter(f => f.severity === 'critical').length;
     
     process.stderr.write(`[idor] Found ${idorFindings.length} IDOR vulnerabilities.\n`);
+  }
+
+  if (args.checkSmuggling) {
+    process.stderr.write('[smuggling] Running HTTP Request Smuggling probes...\n');
+    const smugglingFindings = await runSmugglingScan(targetUrls, args.timeoutMs);
+    report.findings.push(...smugglingFindings);
+    report.summary.total += smugglingFindings.length;
+    report.summary.critical += smugglingFindings.filter(f => f.severity === 'critical').length;
+    process.stderr.write(`[smuggling] Found ${smugglingFindings.length} vulnerability(ies).\n`);
   }
 
   if (args.dashboard) {
