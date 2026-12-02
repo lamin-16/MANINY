@@ -12,6 +12,7 @@ import { runAgentMode } from './modes/agent-mode.js';
 import { parseOpenApiSpec } from './core/openapi-parser.js';
 import { startDashboard } from './dashboard/server.js';
 import { enrichFindingsWithPoC } from './core/poc-generator.js';
+import { synthesizeKillChains } from './core/kill-chain.js';
 import { runIdorProber } from './core/idor-prober.js';
 import { registerBuiltIns, loadUserPlugins } from './plugins/loader.js';
 import { builtInPlugins } from './plugins/built-in/index.js';
@@ -399,7 +400,12 @@ async function main(): Promise<void> {
     return; // Keeps the process alive
   }
 
-  if (args.attackReport)  { printJson(formatAttackReport(report)); return; }
+  if (args.attackReport) {
+    const _out = formatAttackReport(report) as unknown as Record<string, unknown>;
+    _out.killChains = synthesizeKillChains(report.findings);
+    printJson(_out);
+    return;
+  }
   if (args.topRank)       { printJson(formatTopRank(report.findings)); return; }
   if (args.eliteMatrix)   { printJson(formatEliteMatrix(report.hybridChains)); return; }
   printJson(formatDefault(report));

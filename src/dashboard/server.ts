@@ -1,6 +1,7 @@
 import { createServer } from 'node:http';
 import type { AttackReport } from '../types.js';
 import { DASHBOARD_HTML } from './ui.js';
+import { synthesizeKillChains } from '../core/kill-chain.js';
 
 export function startDashboard(report: AttackReport, initialPort = 8080): void {
   let currentPort = initialPort;
@@ -13,8 +14,12 @@ export function startDashboard(report: AttackReport, initialPort = 8080): void {
     }
 
     if (req.url === '/api/report') {
+      const payload = {
+        ...(report as any),
+        killChains: synthesizeKillChains(report.findings || []),
+      };
       res.writeHead(200, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify(report));
+      res.end(JSON.stringify(payload));
       return;
     }
 

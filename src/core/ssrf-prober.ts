@@ -1,6 +1,7 @@
 import { fetchUrl } from '../utils/http-client.js';
 import { buildFinding, getQueryParamNames } from '../stages/stage-utils.js';
 import type { Finding } from '../types.js';
+import { OobServer } from './oob-server.js';
 import type { SessionManager } from './session-manager.js';
 
 export interface SsrfProbeOptions {
@@ -99,9 +100,40 @@ export async function runSsrfProbe(
   const headers = session?.buildHeaders() ?? {};
 
   for (const param of params) {
-    for (const payload of SSRF_PAYLOADS) {
+    const oobServer = new OobServer();
+const oobUrl = oobServer.start(8888);
+const oobToken = oobServer.generateToken();
+const oobPayload = `${oobUrl}/ssrf?token=${oobToken}`;
+const allPayloads = [...SSRF_PAYLOADS, oobPayload];
+
+for (const payload of allPayloads) {
       const probeUrl = injectParam(urlStr, param, payload);
-      const resp = await fetchUrl(probeUrl, { method: 'GET', headers, timeoutMs }).catch(() => null);
+      // Wait briefly for async OOB callbacks
+        if (payload === oobPayload) {
+          await new Promise(r => setTimeout(r, 3000));
+          if (oobServer.getHit(oobToken)) {
+            findings.push(buildFinding({
+              host, path, url: urlStr,
+              severity: 'critical',
+              category: 'ssrf',
+              title: `Blind SSRF (Out-of-Band Confirmed) - ${param}`,
+              description: `Target server made a callback to our OOB listener.`,
+              evidence: `Callback IP: ${oobServer.getHit(oobToken)?.ip}`,
+              exploitability: 98,
+              reproductionSteps: [
+                `1. Payload sent: ${oobPayload}`,
+                `2. Server connected back from IP: ${oobServer.getHit(oobToken)?.ip}`
+              ],
+              remediationHint: 'Block outbound connections to internal and untrusted IPs.',
+              source: 'differential',
+              verified: true,
+            }));
+            oobServer.stop();
+            return findings;
+          }
+        }
+        
+        const resp = await fetchUrl(probeUrl, { method: 'GET', headers, timeoutMs }).catch(() => null);
       if (!resp || resp.error || resp.status === 0) continue;
 
       const indicator = containsSsrfIndicator(resp.body);
