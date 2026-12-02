@@ -13,6 +13,7 @@ import { parseOpenApiSpec } from './core/openapi-parser.js';
 import { startDashboard } from './dashboard/server.js';
 import { enrichFindingsWithPoC } from './core/poc-generator.js';
 import { synthesizeKillChains } from './core/kill-chain.js';
+import { planAttackPaths } from './core/attack-state-machine.js';
 import { runIdorProber } from './core/idor-prober.js';
 import { registerBuiltIns, loadUserPlugins } from './plugins/loader.js';
 import { builtInPlugins } from './plugins/built-in/index.js';
@@ -403,6 +404,7 @@ async function main(): Promise<void> {
   if (args.attackReport) {
     const _out = formatAttackReport(report) as unknown as Record<string, unknown>;
     _out.killChains = synthesizeKillChains(report.findings);
+    _out.attackPaths = planAttackPaths(report.findings);
     printJson(_out);
     return;
   }
