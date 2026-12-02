@@ -135,6 +135,30 @@ function classifyFinding(f: Finding): FindingRole | null {
   return null;
 }
 
+
+const DERIVATION_RULES: Array<{ produces: Capability; from: Capability[] }> = [
+  { produces: 'net:internal_ports', from: ['net:internal_network'] },
+  { produces: 'cloud:cloud_resources', from: ['cloud:iam_credentials'] },
+  { produces: 'compromise:full_cloud', from: ['cloud:iam_credentials'] },
+  { produces: 'compromise:full_app', from: ['auth:forge_tokens'] },
+  { produces: 'compromise:full_app', from: ['auth:admin_session'] },
+  { produces: 'compromise:data_exfil', from: ['data:database_read'] },
+  { produces: 'compromise:data_exfil', from: ['data:other_user_data'] },
+  { produces: 'compromise:data_exfil', from: ['data:cross_origin_read', 'auth:user_session'] },
+  { produces: 'compromise:data_exfil', from: ['fs:read_files'] },
+];
+
+function applyDerivations(available: Set<Capability>): boolean {
+  let changed = false;
+  for (const rule of DERIVATION_RULES) {
+    if (available.has(rule.produces)) continue;
+    if (!rule.from.every((r) => available.has(r))) continue;
+    available.add(rule.produces);
+    changed = true;
+  }
+  return changed;
+}
+
 function expandCapabilities(
   available: Set<Capability>,
   nodes: GraphNode[],
@@ -170,7 +194,6 @@ function buildPaths(
   let pathCounter = 0;
 
   for (const startNode of nodes) {
-    if (startNode.role.requires.length > 0) continue;
 
     const available = new Set<Capability>();
     for (const cap of startNode.role.provides) available.add(cap);
@@ -185,6 +208,7 @@ function buildPaths(
     ];
 
     const used = new Set<string>([startNode.finding.id]);
+    while (applyDerivations(available)) {}
     let changed = true;
 
     while (changed) {
@@ -209,6 +233,7 @@ function buildPaths(
           severity: node.finding.severity,
           stepDescription: node.role.step,
         });
+        while (applyDerivations(available)) {}
         changed = true;
       }
     }
